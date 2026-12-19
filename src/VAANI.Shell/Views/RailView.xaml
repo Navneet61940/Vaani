@@ -1,0 +1,178 @@
+<UserControl x:Class="VAANI.Shell.Views.RailView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="Navigation rail">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Theme/Theme.Dark.xaml"/></ResourceDictionary.MergedDictionaries>
+
+            <!-- soft tint behind the active item: fades from the glow bar to nothing -->
+            <LinearGradientBrush x:Key="RailActiveTint" StartPoint="0,0.5" EndPoint="1,0.5">
+                <GradientStop Color="#405B7BFF" Offset="0"/>
+                <GradientStop Color="#145B7BFF" Offset="0.7"/>
+                <GradientStop Color="#005B7BFF" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="RailBarBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#0B3CF2" Offset="0"/>
+                <GradientStop Color="#22D3EE" Offset="1"/>
+            </LinearGradientBrush>
+            <DropShadowEffect x:Key="RailBarGlow" BlurRadius="12" ShadowDepth="0" Opacity="0.9" Color="#22D3EE"/>
+
+            <!-- label text hides when the rail is collapsed (icons only) -->
+            <Style x:Key="RailLabel" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="TextWrapping" Value="NoWrap"/>
+                <Setter Property="Margin" Value="14,0,8,0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsRailCollapsed}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <!-- section item: icon + label, glow bar when active, hover / pressed / keyboard focus -->
+            <Style x:Key="RailItem" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource InkSoftBrush}"/>
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="Margin" Value="0,2"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
+                                <Border x:Name="Tint" CornerRadius="10" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"/>
+                                <Border x:Name="Bar" Width="3" Height="24" HorizontalAlignment="Left" CornerRadius="2" Background="{StaticResource RailBarBrush}"
+                                        Effect="{StaticResource RailBarGlow}" Visibility="Collapsed"/>
+                                <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <Path x:Name="Glyph" Style="{StaticResource IconPath}" Data="{TemplateBinding Tag}"/>
+                                    <TextBlock x:Name="Label" Style="{StaticResource RailLabel}" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="15"/>
+                                </StackPanel>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Tint" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Tint" Property="Background" Value="{DynamicResource PressedBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Tint" Property="BorderBrush" Value="{DynamicResource PrimaryHiBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Tint" Property="Background" Value="{StaticResource RailActiveTint}"/>
+                                    <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                                    <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- small icon-only / icon+label button used by the collapse toggle and the Work button -->
+            <Style x:Key="RailAction" TargetType="Button">
+                <Setter Property="Foreground" Value="{DynamicResource InkSoftBrush}"/>
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid Background="Transparent" SnapsToDevicePixels="True">
+                                <Border x:Name="Tint" CornerRadius="10" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"/>
+                                <ContentPresenter Margin="14,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Tint" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tint" Property="Background" Value="{DynamicResource PressedBrush}"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tint" Property="BorderBrush" Value="{DynamicResource PrimaryHiBrush}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border x:Name="RailPanel" Padding="10,12" CornerRadius="20" BorderThickness="1" Background="{DynamicResource GlassBrush}" BorderBrush="{DynamicResource GlassBorderBrush}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Width" Value="212"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsRailCollapsed}" Value="True"><Setter Property="Width" Value="68"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- collapse toggle -->
+            <Button x:Name="RailCollapseToggle" Grid.Row="0" Style="{StaticResource RailAction}" Command="{Binding ToggleRailCommand}" TabIndex="9" Margin="0,0,0,6"
+                    ToolTip="{th:Loc rail.collapse.tip}" AutomationProperties.Name="Collapse or expand the navigation">
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Menu}"/>
+                    <TextBlock Style="{StaticResource RailLabel}" Text="{th:Loc rail.menu}" />
+                </StackPanel>
+            </Button>
+
+            <StackPanel x:Name="Rail" Grid.Row="1" KeyboardNavigation.DirectionalNavigation="Contained">
+                <RadioButton x:Name="RailTalk" Style="{StaticResource RailItem}" Tag="{StaticResource Icon.Talk}" Content="{th:Loc rail.talk}" TabIndex="10" Command="{Binding NavigateCommand}" CommandParameter="Talk"
+                             IsChecked="{Binding CurrentSection, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Talk}" AutomationProperties.Name="Talk"/>
+                <RadioButton x:Name="RailResearch" Style="{StaticResource RailItem}" Tag="{StaticResource Icon.Research}" Content="{th:Loc rail.research}" TabIndex="11" Command="{Binding NavigateCommand}" CommandParameter="Research"
+                             IsChecked="{Binding CurrentSection, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Research}" AutomationProperties.Name="Research"/>
+                <RadioButton x:Name="RailScreen" Style="{StaticResource RailItem}" Tag="{StaticResource Icon.Screen}" Content="{th:Loc rail.screen}" TabIndex="12" Command="{Binding NavigateCommand}" CommandParameter="Screen"
+                             IsChecked="{Binding CurrentSection, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Screen}" AutomationProperties.Name="Screen"/>
+                <RadioButton x:Name="RailMemory" Style="{StaticResource RailItem}" Tag="{StaticResource Icon.Memory}" Content="{th:Loc rail.memory}" TabIndex="13" Command="{Binding NavigateCommand}" CommandParameter="Memory"
+                             IsChecked="{Binding CurrentSection, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Memory}" AutomationProperties.Name="Memory"/>
+                <RadioButton x:Name="RailBrains" Style="{StaticResource RailItem}" Tag="{StaticResource Icon.Brain}" Content="{th:Loc rail.brains}" TabIndex="14" Command="{Binding NavigateCommand}" CommandParameter="Brains"
+                             IsChecked="{Binding CurrentSection, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Brains}" AutomationProperties.Name="Brains"/>
+                <RadioButton x:Name="RailSettings" Style="{StaticResource RailItem}" Tag="{StaticResource Icon.Settings}" Content="{th:Loc rail.settings}" TabIndex="15" Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                             IsChecked="{Binding CurrentSection, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Settings}" AutomationProperties.Name="Settings"/>
+            </StackPanel>
+
+            <!-- Work drawer button with a running-jobs badge -->
+            <Grid Grid.Row="3" Margin="0,0,0,6">
+                <Button x:Name="RailWorkButton" Style="{StaticResource RailAction}" Command="{Binding ToggleWorkDrawerCommand}" TabIndex="16"
+                        ToolTip="{th:Loc rail.work.tip}" AutomationProperties.Name="Work drawer" AutomationProperties.HelpText="{th:Loc rail.work.tip}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Work}"/>
+                        <TextBlock Style="{StaticResource RailLabel}" Text="{th:Loc work.title}" />
+                    </StackPanel>
+                </Button>
+                <Border x:Name="WorkBadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,4,0" MinWidth="18" Height="18" CornerRadius="9" Padding="5,0" IsHitTestVisible="False"
+                        Background="{DynamicResource PulseBrush}" AutomationProperties.Name="Running jobs">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RunningWorkCount}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock x:Name="WorkBadgeText" Text="{Binding RunningWorkCount}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Night0Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </Grid>
+
+            <!-- AI disclosure, hidden when collapsed -->
+            <TextBlock x:Name="RailFootnote" Grid.Row="4" Text="{th:Loc rail.footnote}" TextWrapping="Wrap" Margin="6,4,6,0" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" LineHeight="15">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsRailCollapsed}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </Border>
+</UserControl>

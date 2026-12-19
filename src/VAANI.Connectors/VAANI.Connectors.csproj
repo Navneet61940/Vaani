@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(VaaniTargetFramework)</TargetFramework>
+    <RootNamespace>VAANI.Connectors</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.AI\VAANI.AI.csproj" />
+    <ProjectReference Include="..\VAANI.Security\VAANI.Security.csproj" />
+    <ProjectReference Include="..\VAANI.Storage\VAANI.Storage.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+  </ItemGroup>
+</Project>

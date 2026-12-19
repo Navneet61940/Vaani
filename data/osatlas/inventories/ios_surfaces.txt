@@ -1,0 +1,32 @@
+# inventory: ios_surfaces
+# os: ios
+# kind: iOS has NO on-device terminal for the owner of the phone. What can be done is: Settings deep links / app URL schemes, Shortcuts app actions,
+#       Control Centre / Settings GUI steps, and from a computer the libimobiledevice "idevice*" tools or an MDM. This list names those surfaces.
+# format: name<TAB>kind
+App-prefs:WIFI	settings_link
+App-prefs:Bluetooth	settings_link
+App-prefs:BATTERY_USAGE	settings_link
+App-prefs:General	settings_link
+App-prefs:Sounds	settings_link
+App-prefs:DISPLAY	settings_link
+App-prefs:Privacy	settings_link
+shortcuts://	url_scheme
+Get Network Details	shortcuts_action
+Get Battery Level	shortcuts_action
+Set Volume	shortcuts_action
+Set Wi-Fi	shortcuts_action
+Set Bluetooth	shortcuts_action
+Set Low Power Mode	shortcuts_action
+Set Brightness	shortcuts_action
+Get Device Details	shortcuts_action
+Take Screenshot	shortcuts_action
+Lock Screen	shortcuts_action
+idevice_id	idevice
+ideviceinfo	idevice
+idevicediagnostics	idevice
+idevicesyslog	idevice
+idevicescreenshot	idevice
+ideviceinstaller	idevice
+idevicebackup2	idevice
+idevicecrashreport	idevice
+idevicepair	idevice

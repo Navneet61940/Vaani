@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Native Windows engines behind the App interfaces: TTS (OneCore/SAPI), microphone, STT (Whisper.net), OCR (Windows.Media.Ocr), screen source. No Python, no Node, no web (exception: the OPTIONAL voicemic speech sidecar, off by default, see docs/VOICEMIC_STT.md). -->
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <!-- plan 2026-12-19: Vulkan build of the Whisper runtime (needs only the GPU driver, no CUDA toolkit); Whisper.net tries it before the CPU build and falls back to the CPU one -->
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.Voice\VAANI.Voice.csproj" />
+    <ProjectReference Include="..\VAANI.Vision\VAANI.Vision.csproj" />
+    <ProjectReference Include="..\VAANI.App\VAANI.App.csproj" />
+    <ProjectReference Include="..\VAANI.Brain\VAANI.Brain.csproj" />
+    <PackageReference Include="NAudio" Version="3.3.0" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Diagnostics\VAANI.Diagnostics.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- optional speech-to-text engine (stt.engine = voicemic): the loopback sidecar Vaani starts with the owner's voicemic Python venv -->
+    <None Include="..\..\tools\voicemic-sidecar\server.py" Link="voicemic-sidecar\server.py" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

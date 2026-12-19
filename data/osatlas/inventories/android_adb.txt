@@ -1,0 +1,58 @@
+# inventory: android_adb
+# os: android
+# kind: checked-in list of adb / adb shell commands and their main subcommands (names only; no device attached to the Windows host)
+# format: name<TAB>kind
+pm	shell
+pm list packages	shell
+pm clear	shell
+pm uninstall	shell
+pm grant	shell
+pm revoke	shell
+am	shell
+am start	shell
+am force-stop	shell
+settings	shell
+settings get	shell
+settings put	shell
+dumpsys	shell
+dumpsys battery	shell
+dumpsys meminfo	shell
+dumpsys cpuinfo	shell
+dumpsys wifi	shell
+dumpsys connectivity	shell
+dumpsys audio	shell
+dumpsys diskstats	shell
+dumpsys package	shell
+input	shell
+input keyevent	shell
+input text	shell
+svc	shell
+svc wifi	shell
+svc data	shell
+svc power	shell
+cmd	shell
+cmd wifi	shell
+cmd package	shell
+cmd connectivity	shell
+getprop	shell
+setprop	shell
+logcat	shell
+wm	shell
+wm size	shell
+wm density	shell
+screencap	shell
+screenrecord	shell
+ping	shell
+ip	shell
+ps	shell
+top	shell
+df	shell
+du	shell
+reboot	adb
+devices	adb
+install	adb
+uninstall	adb
+pull	adb
+push	adb
+bugreport	adb
+shell	adb

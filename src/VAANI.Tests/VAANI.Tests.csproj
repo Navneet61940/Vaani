@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>VAANI.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.Security\VAANI.Security.csproj" />
+    <ProjectReference Include="..\VAANI.Storage\VAANI.Storage.csproj" />
+    <ProjectReference Include="..\VAANI.Memory\VAANI.Memory.csproj" />
+    <ProjectReference Include="..\VAANI.Windows\VAANI.Windows.csproj" />
+    <ProjectReference Include="..\VAANI.AI\VAANI.AI.csproj" />
+    <ProjectReference Include="..\VAANI.Connectors\VAANI.Connectors.csproj" />
+    <ProjectReference Include="..\VAANI.Voice\VAANI.Voice.csproj" />
+    <ProjectReference Include="..\VAANI.Avatar\VAANI.Avatar.csproj" />
+    <ProjectReference Include="..\VAANI.Vision\VAANI.Vision.csproj" />
+    <ProjectReference Include="..\VAANI.Agents\VAANI.Agents.csproj" />
+    <ProjectReference Include="..\VAANI.Research\VAANI.Research.csproj" />
+    <ProjectReference Include="..\VAANI.Automation\VAANI.Automation.csproj" />
+    <ProjectReference Include="..\VAANI.App\VAANI.App.csproj" />
+    <ProjectReference Include="..\VAANI.Brain\VAANI.Brain.csproj" />
+    <ProjectReference Include="..\VAANI.Render\VAANI.Render.csproj" />
+    <ProjectReference Include="..\VAANI.Native\VAANI.Native.csproj" />
+    <ProjectReference Include="..\VAANI.Shell\VAANI.Shell.csproj" />
+    <ProjectReference Include="..\VAANI.Wiring\VAANI.Wiring.csproj" />
+    <ProjectReference Include="..\VAANI.Eval\VAANI.Eval.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.MicLab\VAANI.MicLab.csproj" />
+    <ProjectReference Include="..\VAANI.Diagnostics\VAANI.Diagnostics.csproj" />
+    <ProjectReference Include="..\VAANI.OsAtlas\VAANI.OsAtlas.csproj" />
+    <ProjectReference Include="..\VAANI.Skills\VAANI.Skills.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- owner 2026-12-15: old Office files saved once by real Word / Excel / PowerPoint (97-2003 formats) for the legacy-format tests -->
+    <None Include="Documents\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Cctv\Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

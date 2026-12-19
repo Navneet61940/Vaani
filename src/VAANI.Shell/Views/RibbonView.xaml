@@ -1,0 +1,203 @@
+﻿<UserControl x:Class="VAANI.Shell.Views.RibbonView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="Status ribbon">
+    <!-- DataContext = MainViewModel: chips bind Ribbon.*, the sample badge SampleBadge, the language chip Language.* -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Theme/Theme.Dark.xaml"/></ResourceDictionary.MergedDictionaries>
+
+            <LinearGradientBrush x:Key="WordMarkBrush" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#F4F6FF" Offset="0"/>
+                <GradientStop Color="#9DB4FF" Offset="1"/>
+            </LinearGradientBrush>
+
+            <!-- one status chip: icon + words, glass pill -->
+            <Style x:Key="RibbonChip" TargetType="Border">
+                <Setter Property="Background" Value="#14FFFFFF"/>
+                <Setter Property="BorderBrush" Value="#1FFFFFFF"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="15"/>
+                <Setter Property="Padding" Value="10,5,12,5"/>
+                <Setter Property="Margin" Value="0,2,8,2"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#22FFFFFF"/></Trigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="RibbonChipText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="TextWrapping" Value="NoWrap"/>
+                <Setter Property="MaxWidth" Value="300"/>
+            </Style>
+            <Style x:Key="RibbonChipIcon" TargetType="Path" BasedOn="{StaticResource IconPath16}">
+                <Setter Property="Margin" Value="0,0,7,0"/>
+            </Style>
+
+            <!-- kill switch while OFF: calm glass pill with a power icon; the engaged one is the red DangerButton below -->
+            <Style x:Key="SafetyToggle" TargetType="Button">
+                <Setter Property="Foreground" Value="{DynamicResource InkSoftBrush}"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="MinHeight" Value="34"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Chrome" CornerRadius="17" Padding="12,6" Background="#14FFFFFF" BorderThickness="1" BorderBrush="#26FFFFFF" SnapsToDevicePixels="True">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Chrome" Property="Background" Value="#26FFFFFF"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#33FFFFFF"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource PrimaryHiBrush}"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="SafetyToggleOff" TargetType="Button" BasedOn="{StaticResource SafetyToggle}">
+                <Style.Triggers><DataTrigger Binding="{Binding Ribbon.KillSwitchEngaged}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+            </Style>
+
+            <!-- language chip: globe + label; primary rim when she was told the language explicitly -->
+            <Style x:Key="RibbonLanguage" TargetType="Button" BasedOn="{StaticResource SafetyToggle}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Language.IsOverridden}" Value="True"><Setter Property="Foreground" Value="{DynamicResource InkBrush}"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border x:Name="RibbonBar" MinHeight="58" Padding="14,6,10,6" CornerRadius="16" BorderThickness="1" Background="{DynamicResource GlassBrush}" BorderBrush="{DynamicResource GlassBorderBrush}"
+            ToolTip="{Binding Ribbon.UnavailableDetail}">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- brand -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                <!-- no white box (owner 2026-12-14): the dark-background logo variant reads straight on Night0 -->
+                <Border x:Name="LogoPlate" Background="Transparent" Padding="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Image x:Name="LogoImage" Height="34" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Vaani logo"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="WordMark" Text="VAANI" FontSize="21" FontWeight="Bold" Foreground="{StaticResource WordMarkBrush}" TextWrapping="NoWrap" LineHeight="24" LineStackingStrategy="BlockLineHeight"/>
+                    <TextBlock x:Name="TaglineText" Text="{th:Loc ribbon.tagline}" FontSize="10.5" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="NoWrap" Margin="1,0,0,0"/>
+                </StackPanel>
+                <Border x:Name="SampleBadgeBox" Margin="14,0,0,0" CornerRadius="10" Padding="9,2" BorderThickness="1" BorderBrush="{StaticResource PulseBrush}" VerticalAlignment="Center"
+                        Visibility="{Binding SampleBadge, Converter={StaticResource HasText}}">
+                    <TextBlock x:Name="SampleBadgeText" Text="{Binding SampleBadge}" Style="{StaticResource CaptionText}" Foreground="{StaticResource PulseBrush}" TextWrapping="NoWrap"/>
+                </Border>
+            </StackPanel>
+
+            <!-- honesty chips: which brain answers, which provider, whether anything left the machine, budget -->
+            <WrapPanel x:Name="StatusChips" Grid.Column="1" VerticalAlignment="Center">
+                <Border Style="{StaticResource RibbonChip}" Visibility="Collapsed" ToolTip="{Binding Text, ElementName=BrainText}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Brain}" TextElement.Foreground="{StaticResource CyanBrush}"/>
+                        <TextBlock x:Name="BrainText" Style="{StaticResource RibbonChipText}" Text="{Binding Ribbon.BrainText}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource RibbonChip}" Visibility="Collapsed" ToolTip="{Binding Text, ElementName=ProviderText}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Cloud}" TextElement.Foreground="{StaticResource VioletBrush}"/>
+                        <TextBlock x:Name="ProviderText" Style="{StaticResource RibbonChipText}" Text="{Binding Ribbon.ProviderText}"/>
+                    </StackPanel>
+                </Border>
+                <Border ToolTip="{Binding Text, ElementName=PrivacyText}"><Border.Style><Style TargetType="Border" BasedOn="{StaticResource RibbonChip}"><Setter Property="Visibility" Value="Collapsed"/></Style></Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Path x:Name="PrivacyIcon" Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Lock}" TextElement.Foreground="{StaticResource InkSoftBrush}"/>
+                        <Ellipse x:Name="PrivacyDot" Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center" Fill="{StaticResource OkBrush}">
+                            <Ellipse.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.8" Color="#12A36A"/></Ellipse.Effect>
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource OkBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Ribbon.PrivacyLeftMachine}" Value="True">
+                                            <Setter Property="Fill" Value="{StaticResource WarnBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock x:Name="PrivacyText" Style="{StaticResource RibbonChipText}" Text="{Binding Ribbon.PrivacyText}"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="BudgetChip" Style="{StaticResource RibbonChip}" Visibility="Collapsed" ToolTip="{Binding Text, ElementName=BudgetText}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Wallet}" TextElement.Foreground="{StaticResource PulseBrush}"/>
+                        <TextBlock x:Name="BudgetText" Style="{StaticResource RibbonChipText}" Text="{Binding Ribbon.BudgetText}"/>
+                    </StackPanel>
+                </Border>
+                <!-- the red support-mode chip (only while support mode is on) -->
+                <Border x:Name="SupportChip" Style="{StaticResource RibbonChip}" Background="{StaticResource BadBrush}" BorderBrush="{StaticResource BadBrush}"
+                        Visibility="{Binding Settings.Diagnostics.SupportChipVisible, Converter={StaticResource BoolToVis}}"
+                        ToolTip="{Binding Text, ElementName=SupportChipText}" AutomationProperties.Name="{Binding Settings.Diagnostics.SupportChipText}">
+                    <TextBlock x:Name="SupportChipText" Style="{StaticResource RibbonChipText}" Foreground="White" FontWeight="Bold" Text="{Binding Settings.Diagnostics.SupportChipText}"/>
+                </Border>
+                <TextBlock x:Name="DegradedText" Text="{Binding Ribbon.DegradedText}" Style="{StaticResource CaptionText}" Foreground="{StaticResource WarnBrush}" Margin="4,0,8,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360"
+                           Visibility="{Binding Ribbon.DegradedText, Converter={StaticResource HasText}}"/>
+                <TextBlock x:Name="StopResultText" Text="{Binding Ribbon.StopResultText}" Margin="4,0,8,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="460"
+                           Visibility="{Binding Ribbon.StopResultText, Converter={StaticResource HasText}}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="Stop result">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+                            <Style.Triggers><DataTrigger Binding="{Binding Ribbon.StopResultIsProblem}" Value="True"><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </WrapPanel>
+
+            <!-- language she heard / will answer in -->
+            <Button x:Name="LanguageChip" Grid.Column="2" Style="{StaticResource RibbonLanguage}" Command="{Binding Language.CycleCommand}" TabIndex="5" Margin="8,0,12,0" VerticalAlignment="Center"
+                    ToolTip="{th:Loc ribbon.lang.tip}" AutomationProperties.Name="Language chip" AutomationProperties.HelpText="{Binding Language.Label}">
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Globe}"/>
+                    <TextBlock Text="{Binding Language.Label}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                </StackPanel>
+            </Button>
+
+            <!-- SAFETY CLUSTER: kill switch + E-STOP, always visible, never in a menu -->
+            <Border x:Name="SafetyCluster" Grid.Column="3" CornerRadius="21" Padding="5" BorderThickness="1" BorderBrush="#40D9383A" Background="#14D9383A" VerticalAlignment="Center"
+                    AutomationProperties.Name="Safety controls">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="KillSwitchOffButton" Style="{StaticResource SafetyToggleOff}" Margin="0,0,6,0" TabIndex="3"
+                            Command="{Binding Ribbon.ToggleKillSwitchCommand}" ToolTip="{Binding Ribbon.KillSwitchToolTip}"
+                            AutomationProperties.Name="Kill switch" AutomationProperties.HelpText="{Binding Ribbon.KillSwitchToolTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Power}"/>
+                            <TextBlock Text="{Binding Ribbon.KillSwitchLabel}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="KillSwitchOnButton" Style="{StaticResource DangerButton}" Margin="0,0,6,0" TabIndex="3" MinHeight="34"
+                            Command="{Binding Ribbon.ToggleKillSwitchCommand}" ToolTip="{Binding Ribbon.KillSwitchToolTip}"
+                            AutomationProperties.Name="Kill switch engaged" AutomationProperties.HelpText="{Binding Ribbon.KillSwitchToolTip}"
+                            Visibility="{Binding Ribbon.KillSwitchEngaged, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Power}" TextElement.Foreground="White"/>
+                            <TextBlock Text="{Binding Ribbon.KillSwitchLabel}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="StopAllButton" Style="{StaticResource DangerButton}" Command="{Binding StopAllCommand}" TabIndex="2" MinHeight="34"
+                            ToolTip="{th:Loc ribbon.stopall.tip}" AutomationProperties.Name="Stop all" AutomationProperties.HelpText="Emergency stop: stops speaking, listening and all running work">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource RibbonChipIcon}" Data="{StaticResource Icon.Stop}" TextElement.Foreground="White"/>
+                            <TextBlock Text="{th:Loc stopall}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

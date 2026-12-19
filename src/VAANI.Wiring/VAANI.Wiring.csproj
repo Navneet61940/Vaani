@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The live conversation loop: mic -> STT -> engine -> actions/work -> TTS/avatar, persistent trigger log, DPAPI secrets. Pure logic over interfaces; engines come from VAANI.Native. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.Security\VAANI.Security.csproj" />
+    <ProjectReference Include="..\VAANI.Storage\VAANI.Storage.csproj" />
+    <ProjectReference Include="..\VAANI.Brain\VAANI.Brain.csproj" />
+    <ProjectReference Include="..\VAANI.Agents\VAANI.Agents.csproj" />
+    <ProjectReference Include="..\VAANI.App\VAANI.App.csproj" />
+    <ProjectReference Include="..\VAANI.Native\VAANI.Native.csproj" />
+    <ProjectReference Include="..\VAANI.Avatar\VAANI.Avatar.csproj" />
+    <ProjectReference Include="..\VAANI.Diagnostics\VAANI.Diagnostics.csproj" />
+    <ProjectReference Include="..\VAANI.OsAtlas\VAANI.OsAtlas.csproj" />
+    <ProjectReference Include="..\VAANI.Skills\VAANI.Skills.csproj" />
+  </ItemGroup>
+</Project>

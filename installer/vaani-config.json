@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "about": "Vaani default configuration. Installed next to Vaani.exe. 'settings' are written to Vaani's settings store ONCE for each key that is not there yet (a value the person has set is never overwritten, a key the person removed is not brought back for the same 'version'). 'tuning' are the voice / live tunables that were environment variables before; a real environment variable still wins. The language is NOT set here: the built-in default (Hinglish, owner decision 2026-12-13) stays until the person chooses. No secrets, no personal data, nothing here is downloaded.",
+  "settings": {
+    "voice.wakeWord.required": "true",
+    "research.web.enabled": "off",
+    "live.docs.keep": "off",
+    "safety.killswitch.engaged": "false"
+  },
+  "tuning": {
+    "VAANI_WORKING_ACKS": "1",
+    "VAANI_END_SILENCE_MS": "2000",
+    "VAANI_ECHO_MARGIN_PCT": "130",
+    "VAANI_ECHO_FLOOR_PCT": "4",
+    "VAANI_ECHO_CALIBRATION_MS": "200"
+  }
+}

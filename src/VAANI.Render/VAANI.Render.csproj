@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Native Direct3D 11 avatar renderer (no HTML, no WebView). Headless-testable on the WARP software device. -->
+  <PropertyGroup>
+    <TargetFramework>$(VaaniTargetFramework)</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The CPU portrait renderers run per pixel every frame: always optimised, also in Debug builds (the app is run from Debug). -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.Avatar\VAANI.Avatar.csproj" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
+    <PackageReference Include="SharpGLTF.Core" Version="1.0.7" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\**" CopyToOutputDirectory="PreserveNewest" LinkBase="Assets" />
+  </ItemGroup>
+</Project>

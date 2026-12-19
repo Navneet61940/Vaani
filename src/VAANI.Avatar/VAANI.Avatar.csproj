@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(VaaniLibFramework)</TargetFramework>
+    <RootNamespace>VAANI.Avatar</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+  </ItemGroup>
+</Project>

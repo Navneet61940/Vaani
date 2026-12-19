@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "playbooks": [
+    {
+      "id": "pb.no_internet", "title": "No internet", "summary": "find why the internet does not work: adapter, Wi-Fi, IP, gateway, DNS, proxy",
+      "intents": { "en": ["internet is not working", "no internet connection"], "hi": ["इंटरनेट नहीं चल रहा", "नेट बंद है"], "hinglish": ["internet nahi chal raha", "net nahi aa raha"] },
+      "diagnose": [
+        { "action_id": "net.adapter.list", "why": "is a network adapter connected at all" },
+        { "action_id": "net.wifi.status", "why": "which Wi-Fi and how strong" },
+        { "action_id": "net.ip.show", "why": "an address starting 169.254 means no answer from the router" },
+        { "action_id": "net.route.show", "why": "is there a default gateway" },
+        { "action_id": "net.ping", "args": { "host": "1.1.1.1" }, "why": "does the internet answer by number" },
+        { "action_id": "net.dns.lookup", "args": { "name": "example.com" }, "why": "do names resolve (DNS)" },
+        { "action_id": "net.proxy.show", "why": "a wrong proxy blocks everything" }
+      ],
+      "hints": [
+        "adapter Disconnected / Wi-Fi not connected: connect first (the person's click or the Wi-Fi page)",
+        "IP 169.254.x.x or no gateway: renew the IP (fix 1), then restart the router",
+        "ping 1.1.1.1 works but the name lookup fails: DNS problem, clear the DNS cache (fix 2)",
+        "a proxy is set that the person does not know: show it and ask before changing anything",
+        "nothing helps: network stack reset (fix 3), needs administrator + restart"
+      ],
+      "fixes": [
+        { "action_id": "net.ip.renew", "risk": "L2", "when": "IP 169.254.x.x or no default gateway",
+          "confirm": { "en": "Shall I ask the router for a new IP address?", "hi": "क्या मैं राउटर से नया आईपी ले लूँ?", "hinglish": "Router se naya IP le loon?" } },
+        { "action_id": "net.dns.flush", "risk": "L2", "when": "ping by number works, names do not",
+          "confirm": { "en": "Shall I clear the DNS cache?", "hi": "क्या मैं डीएनएस कैश साफ कर दूँ?", "hinglish": "DNS cache saaf kar doon?" } },
+        { "action_id": "net.winsock.reset", "risk": "L3", "when": "everything else failed",
+          "confirm": { "en": "Shall I reset the network settings? It needs a restart.", "hi": "क्या मैं नेटवर्क सेटिंग रीसेट कर दूँ? रीस्टार्ट करना होगा।", "hinglish": "Network settings reset kar doon? Restart karna padega." } }
+      ],
+      "verify": [ { "action_id": "net.ping", "args": { "host": "1.1.1.1" } }, { "action_id": "net.dns.lookup", "args": { "name": "example.com" } } ]
+    },
+    {
+      "id": "pb.slow_pc", "title": "Slow computer", "summary": "find what slows the computer: CPU, memory, disk, startup programs, power plan",
+      "intents": { "en": ["my computer is slow", "pc is running slow"], "hi": ["कंप्यूटर धीमा चल रहा है", "पीसी बहुत स्लो है"], "hinglish": ["computer slow chal raha hai", "pc bahut slow hai"] },
+      "diagnose": [
+        { "action_id": "proc.top_cpu", "why": "a program eating the processor" },
+        { "action_id": "proc.top_memory", "why": "a program eating the memory" },
+        { "action_id": "hw.memory.info", "why": "how much memory is free" },
+        { "action_id": "disk.free", "why": "a full system drive slows everything" },
+        { "action_id": "proc.startup.list", "why": "many programs start with the computer" },
+        { "action_id": "power.plan.show", "why": "power saver slows the processor" },
+        { "action_id": "sys.uptime", "why": "weeks without a restart" }
+      ],
+      "hints": [
+        "one program far above the rest in CPU or memory: ask whether to close it (proc.kill, the person names it)",
+        "free memory under 10 %: close programs or restart",
+        "system drive under 10 % free: see pb.disk_full",
+        "power saver plan: switch to balanced (fix 1)",
+        "running for more than a week: a restart often helps (fix 3)"
+      ],
+      "fixes": [
+        { "action_id": "power.plan.set", "args": { "plan": "SCHEME_BALANCED" }, "risk": "L2", "when": "the power saver plan is active",
+          "confirm": { "en": "Shall I switch the power plan to Balanced?", "hi": "क्या मैं पावर प्लान बैलेंस्ड कर दूँ?", "hinglish": "Power plan balanced kar doon?" } },
+        { "action_id": "proc.kill", "risk": "L3", "when": "one program uses most of the CPU or memory and the person agrees to close it",
+          "confirm": { "en": "Shall I force-close that program? Unsaved work in it is lost.", "hi": "क्या मैं वह प्रोग्राम ज़बरदस्ती बंद कर दूँ? बिना सेव किया काम चला जाएगा।", "hinglish": "Woh program zabardasti band kar doon? Bina save kiya kaam chala jayega." } },
+        { "action_id": "power.restart", "risk": "L3", "when": "running for a long time or memory is full",
+          "confirm": { "en": "Shall I restart the computer in 60 seconds?", "hi": "क्या मैं कंप्यूटर 60 सेकंड में रीस्टार्ट कर दूँ?", "hinglish": "Computer 60 second mein restart kar doon?" } }
+      ],
+      "verify": [ { "action_id": "proc.top_cpu" }, { "action_id": "hw.memory.info" } ]
+    },
+    {
+      "id": "pb.disk_full", "title": "Disk full", "summary": "find what fills the disk and free space safely",
+      "intents": { "en": ["my disk is full", "low disk space"], "hi": ["डिस्क भर गई है", "जगह कम है"], "hinglish": ["disk full ho gayi hai", "storage kam hai"] },
+      "diagnose": [
+        { "action_id": "disk.free", "why": "which drive is full and by how much" },
+        { "action_id": "disk.list", "why": "which disks exist" },
+        { "action_id": "disk.health", "why": "a failing disk can look full or slow" }
+      ],
+      "hints": [
+        "under 10 % free on the system drive is a problem; under 5 % is urgent",
+        "ask which folder to look at, then disk.large_files on it (Downloads first)",
+        "the recycle bin and temporary files are the safe first steps; each asks first"
+      ],
+      "fixes": [
+        { "action_id": "disk.recycle.empty", "risk": "L3", "when": "the recycle bin holds files",
+          "confirm": { "en": "Shall I empty the recycle bin? It cannot be undone.", "hi": "क्या मैं रीसायकल बिन खाली कर दूँ? यह वापस नहीं होगा।", "hinglish": "Recycle bin khali kar doon? Yeh wapas nahi hoga." } },
+        { "action_id": "disk.temp.clean", "risk": "L3", "when": "temporary files are large",
+          "confirm": { "en": "Shall I delete the temporary files? It cannot be undone.", "hi": "क्या मैं अस्थायी फाइलें मिटा दूँ? यह वापस नहीं होगा।", "hinglish": "Temporary files mita doon? Yeh wapas nahi hoga." } }
+      ],
+      "verify": [ { "action_id": "disk.free" } ]
+    },
+    {
+      "id": "pb.high_cpu", "title": "High CPU / fan noise", "summary": "find the program that keeps the processor busy",
+      "intents": { "en": ["cpu usage is high", "fan is loud and pc is hot"], "hi": ["सीपीयू बहुत चल रहा है", "पंखा बहुत आवाज़ कर रहा है"], "hinglish": ["cpu usage high hai", "fan bahut shor kar raha hai"] },
+      "diagnose": [
+        { "action_id": "proc.top_cpu", "why": "which program is busy" },
+        { "action_id": "hw.cpu.info", "why": "the current load in percent" },
+        { "action_id": "svc.list", "why": "a busy background service" }
+      ],
+      "hints": [
+        "a browser or game on top: closing tabs or the game is enough, no command needed",
+        "Windows update / antivirus scan on top: it ends by itself, do not kill it",
+        "an unknown program on top: name it to the person before anything"
+      ],
+      "fixes": [
+        { "action_id": "proc.kill", "risk": "L3", "when": "the person agrees to close the busy program",
+          "confirm": { "en": "Shall I force-close that program? Unsaved work in it is lost.", "hi": "क्या मैं वह प्रोग्राम ज़बरदस्ती बंद कर दूँ? बिना सेव किया काम चला जाएगा।", "hinglish": "Woh program zabardasti band kar doon? Bina save kiya kaam chala jayega." } },
+        { "action_id": "power.restart", "risk": "L3", "when": "the load stays high",
+          "confirm": { "en": "Shall I restart the computer in 60 seconds?", "hi": "क्या मैं कंप्यूटर 60 सेकंड में रीस्टार्ट कर दूँ?", "hinglish": "Computer 60 second mein restart kar doon?" } }
+      ],
+      "verify": [ { "action_id": "proc.top_cpu" } ]
+    },
+    {
+      "id": "pb.no_sound", "title": "No sound", "summary": "find why there is no sound: device, mute, volume, sound service",
+      "intents": { "en": ["there is no sound", "speakers are not working"], "hi": ["आवाज़ नहीं आ रही", "स्पीकर काम नहीं कर रहे"], "hinglish": ["awaaz nahi aa rahi", "speaker kaam nahi kar rahe"] },
+      "diagnose": [
+        { "action_id": "audio.devices.list", "why": "is a speaker present and OK" },
+        { "action_id": "audio.volume.get", "why": "muted or at zero" },
+        { "action_id": "audio.service.status", "why": "is the sound service running" },
+        { "action_id": "hw.devices.problem", "why": "a sound driver with a problem" }
+      ],
+      "hints": [
+        "muted or volume 0: unmute / set the volume (fixes 1, 2)",
+        "no speaker listed or Status not OK: check the cable / Bluetooth, then the driver",
+        "sound service stopped: restart it (fix 3, administrator)"
+      ],
+      "fixes": [
+        { "action_id": "audio.unmute", "risk": "L2", "when": "the sound is muted",
+          "confirm": { "en": "Shall I unmute the sound?", "hi": "क्या मैं आवाज़ वापस चालू कर दूँ?", "hinglish": "Awaaz wapas chalu kar doon?" } },
+        { "action_id": "audio.volume.set", "args": { "level": "50" }, "risk": "L2", "when": "the volume is 0 or very low",
+          "confirm": { "en": "Shall I set the volume to 50 percent?", "hi": "क्या मैं वॉल्यूम 50 प्रतिशत कर दूँ?", "hinglish": "Volume 50 percent kar doon?" } },
+        { "action_id": "audio.service.restart", "risk": "L2", "when": "the sound service is stopped or stuck",
+          "confirm": { "en": "Shall I restart the sound service?", "hi": "क्या मैं साउंड सर्विस रीस्टार्ट कर दूँ?", "hinglish": "Sound service restart kar doon?" } }
+      ],
+      "verify": [ { "action_id": "audio.service.status" }, { "action_id": "audio.devices.list" } ]
+    },
+    {
+      "id": "pb.app_wont_start", "title": "An app will not start", "summary": "find why a program does not open: crashes, errors, memory, disk, system files",
+      "intents": { "en": ["the app will not open", "program does not start"], "hi": ["ऐप खुल नहीं रहा", "प्रोग्राम शुरू नहीं हो रहा"], "hinglish": ["app khul nahi raha", "program start nahi ho raha"] },
+      "diagnose": [
+        { "action_id": "logs.app.crashes", "why": "did it crash (event 1000) or hang (1002)" },
+        { "action_id": "logs.app.errors", "why": "other errors around the same time" },
+        { "action_id": "hw.memory.info", "why": "too little free memory" },
+        { "action_id": "disk.free", "why": "a full disk stops programs" },
+        { "action_id": "sys.updates.installed", "why": "a recent update" },
+        { "action_id": "sys.files.verify", "why": "damaged system files (administrator)" }
+      ],
+      "hints": [
+        "a crash entry names the faulting module: a .dll of the app = reinstall the app; a Windows .dll = repair Windows (fix 1)",
+        "it began right after an update: say so and suggest the app's own update",
+        "no crash entry at all: the app may already be running in the background (proc.find)"
+      ],
+      "fixes": [
+        { "action_id": "sys.image.repair", "risk": "L2", "when": "system files are damaged",
+          "confirm": { "en": "Shall I repair the Windows system files? It needs an administrator.", "hi": "क्या मैं विंडोज़ की सिस्टम फाइलें ठीक कर दूँ? इसके लिए एडमिन चाहिए।", "hinglish": "Windows ki system files theek kar doon? Iske liye admin chahiye." } },
+        { "action_id": "power.restart", "risk": "L3", "when": "after the repair, or when memory is full",
+          "confirm": { "en": "Shall I restart the computer in 60 seconds?", "hi": "क्या मैं कंप्यूटर 60 सेकंड में रीस्टार्ट कर दूँ?", "hinglish": "Computer 60 second mein restart kar doon?" } }
+      ],
+      "verify": [ { "action_id": "logs.app.crashes" } ]
+    }
+  ]
+}

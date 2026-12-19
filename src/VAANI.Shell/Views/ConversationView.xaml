@@ -1,0 +1,534 @@
+<UserControl x:Class="VAANI.Shell.Views.ConversationView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:th="clr-namespace:VAANI.Shell.Theme" xmlns:p="clr-namespace:VAANI.Shell.Presence" xmlns:local="clr-namespace:VAANI.Shell.Views"
+             FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="Conversation">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Theme/Theme.Dark.xaml"/></ResourceDictionary.MergedDictionaries>
+            <p:MicLevelToScaleConverter x:Key="MicLevelScale"/>
+            <p:MicLevelToOpacityConverter x:Key="MicLevelOpacity"/>
+            <p:MicStateToPulseConverter x:Key="MicPulse"/>
+
+            <!-- round icon buttons of the input bar -->
+            <Style x:Key="RoundButton" TargetType="Button">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Background" Value="{StaticResource AccentGradientBrush}"/>
+                <Setter Property="BorderBrush" Value="#665B7BFF"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid>
+                                <Ellipse x:Name="Chrome" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="{TemplateBinding BorderThickness}"/>
+                                <Ellipse x:Name="Sheen" Margin="1" IsHitTestVisible="False">
+                                    <Ellipse.Fill>
+                                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                            <GradientStop Color="#33FFFFFF" Offset="0"/>
+                                            <GradientStop Color="#00FFFFFF" Offset="0.55"/>
+                                        </LinearGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Chrome" Property="Stroke" Value="{StaticResource CyanBrush}"/>
+                                    <Setter TargetName="Chrome" Property="Effect" Value="{StaticResource GlowCyan}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.8"/></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Vaani's name marker: a small glowing cyan dot -->
+            <Style x:Key="VaaniDot" TargetType="Ellipse">
+                <Setter Property="Width" Value="12"/>
+                <Setter Property="Height" Value="12"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Fill">
+                    <Setter.Value>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#FFE6FBFF" Offset="0"/>
+                            <GradientStop Color="#FF38E1FF" Offset="0.35"/>
+                            <GradientStop Color="#0038E1FF" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- one glass panel: the transcript on top, the input bar floating at its foot -->
+    <Border x:Name="TurnPanel" Style="{StaticResource GlassPanel}" CornerRadius="{StaticResource RadiusL}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- real empty state: shown only while there are no turns -->
+            <StackPanel x:Name="EmptyState" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" Margin="24">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Turns.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Path Data="{StaticResource Icon.Sparkle}" Style="{StaticResource IconPath24}" HorizontalAlignment="Center" Margin="0,0,0,14"
+                      TextElement.Foreground="{StaticResource CyanBrush}" Effect="{StaticResource GlowCyan}"/>
+                <TextBlock x:Name="EmptyTitle" Text="{th:Loc empty.title}" Style="{StaticResource Text.Display}" TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock x:Name="EmptySub" Text="{th:Loc empty.sub}" Style="{StaticResource Text.BodyLarge}" TextAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{StaticResource PrimaryHiBrush}" Margin="0,4,0,16"/>
+                <TextBlock x:Name="EmptyHint" Text="{th:Loc talk.empty.hint}" Style="{StaticResource Text.Body}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <ScrollViewer x:Name="TurnScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" Focusable="False" Padding="24,20,14,8">
+                <!-- a card scrolled half out of view at the top fades out instead of showing a hard cut edge -->
+                <ScrollViewer.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0"/>
+                        <GradientStop Color="#FF000000" Offset="0.06"/>
+                        <GradientStop Color="#FF000000" Offset="1"/>
+                    </LinearGradientBrush>
+                </ScrollViewer.OpacityMask>
+                <ItemsControl x:Name="TurnList" ItemsSource="{Binding Turns}" IsTabStop="False" Margin="0,0,8,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,18" th:Motion.FadeInOnLoad="True" AutomationProperties.Name="{Binding Text}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <!-- Reply: Vaani = plain large text with a glowing name marker; the user = a right-aligned gradient bubble -->
+                                <Border x:Name="ReplyCard" MaxWidth="620">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                            <Setter Property="Padding" Value="2,0"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                    <Setter Property="Background" Value="{StaticResource UserBubbleBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="#335B7BFF"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="CornerRadius" Value="18,18,4,18"/>
+                                                    <Setter Property="Padding" Value="16,9,16,11"/>
+                                                </DataTrigger>
+                                                <!-- a voice/system note is neither her answer nor the person's words: neutral, muted, centred -->
+                                                <DataTrigger Binding="{Binding IsSystemNote}" Value="True">
+                                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                    <Setter Property="Background" Value="#0FFFFFFF"/>
+                                                    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="CornerRadius" Value="{StaticResource RadiusM}"/>
+                                                    <Setter Property="Padding" Value="14,8"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Act"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Work"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Remember"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <Ellipse Margin="0,0,8,0">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse" BasedOn="{StaticResource VaaniDot}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsUser}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsSystemNote}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource WarnBrush}"/>
+                                                                <Setter Property="Width" Value="7"/>
+                                                                <Setter Property="Height" Value="7"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock FontWeight="SemiBold">
+                                                <TextBlock.Text><Binding Path="IsUser" Converter="{StaticResource BoolToWho}"/></TextBlock.Text>
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                                        <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsUser}" Value="True"><Setter Property="Foreground" Value="#D9E2FF"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding TimeText}" Margin="8,0,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsUser}" Value="True"><Setter Property="Foreground" Value="#B3C3FF"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBox Text="{Binding Text, Mode=OneWay}" AutomationProperties.Name="Reply text" Visibility="{Binding IsPlainReply, Converter={StaticResource BoolToVis}}">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource SelectableText}">
+                                                    <Setter Property="FontSize" Value="{StaticResource FontBodyL}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUser}" Value="True"><Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="16"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSystemNote}" Value="True"><Setter Property="Foreground" Value="{StaticResource InkSoftBrush}"/><Setter Property="FontSize" Value="{StaticResource FontBody}"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
+                                        <!-- FX 2026-12-14 (E5): a reply with markdown is rendered (headings, lists, bold, code), in full, with a copy action -->
+                                        <StackPanel Visibility="{Binding IsMarkdown, Converter={StaticResource BoolToVis}}">
+                                            <local:MarkdownView x:Name="ReplyMarkdown" Markdown="{Binding Text}" Foreground="{StaticResource InkBrush}" AutomationProperties.Name="Reply text (formatted)"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Button x:Name="CopyReplyButton" Content="{th:Loc turn.copy}" Command="{Binding CopyCommand}" Style="{StaticResource PillButton}" Padding="12,3"
+                                                        AutomationProperties.Name="Copy the whole reply" AutomationProperties.AutomationId="CopyReplyButton"/>
+                                                <TextBlock Text="{Binding CopiedText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource CyanBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <!-- a system note with buttons ("why no brain answered", the brain question): the buttons, then what happened after one was pressed -->
+                                        <ItemsControl x:Name="NoteActions" ItemsSource="{Binding NoteActions}" IsTabStop="False" Margin="0,10,0,0"
+                                                      Visibility="{Binding HasNoteActions, Converter={StaticResource BoolToVis}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{Binding Label}" Command="{Binding Command}" AutomationProperties.Name="{Binding Label}" Padding="14,4" MinHeight="34" Margin="0,0,8,4">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PillButton}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsPrimary}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource AccentGradientBrush}"/>
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryHiBrush}"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="NoteStatus" Text="{Binding NoteStatus}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource CyanBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                                   Visibility="{Binding NoteStatus, Converter={StaticResource HasText}}"/>
+                                    </StackPanel>
+                                </Border>
+                                <!-- Act: thin Pulse left edge + what was done + Undo + why -->
+                                <Border x:Name="ActCard" HorizontalAlignment="Left" MaxWidth="620" Background="{StaticResource GlassStrongBrush}" BorderBrush="{StaticResource GlassBorderBrush}"
+                                        BorderThickness="1" CornerRadius="{StaticResource RadiusM}" Padding="0,12,16,12">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Act"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Width="3" Background="{StaticResource PulseBrush}" CornerRadius="2" Margin="0,0,14,0"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{th:Loc turn.done}" Style="{StaticResource Text.Overline}" Foreground="{StaticResource PulseBrush}"/>
+                                            <TextBox Style="{StaticResource SelectableText}" FontSize="{StaticResource FontBodyL}" Text="{Binding Text, Mode=OneWay}" AutomationProperties.Name="Action text" Margin="0,2,0,0"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                                <Button x:Name="UndoButton" Content="{th:Loc turn.undo}" Command="{Binding UndoCommand}" AutomationProperties.Name="Undo this action" Style="{StaticResource PillButton}" Padding="14,4"
+                                                        Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0"/>
+                                                <ToggleButton x:Name="ActWhy" Style="{StaticResource ChipToggle}" Content="{th:Loc turn.why}" AutomationProperties.Name="Why I did this"
+                                                              Visibility="{Binding HasWhy, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Why}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                                       Visibility="{Binding IsChecked, ElementName=ActWhy, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <!-- Work: one line, the row lives in the work drawer -->
+                                <Border x:Name="WorkCard" Padding="14,10" HorizontalAlignment="Left" MaxWidth="620" Background="{StaticResource GlassStrongBrush}" BorderBrush="{StaticResource GlassBorderBrush}"
+                                        BorderThickness="1" CornerRadius="{StaticResource RadiusM}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Work"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <DockPanel LastChildFill="True">
+                                            <Path DockPanel.Dock="Left" Data="{StaticResource Icon.Work}" Style="{StaticResource IconPath16}" TextElement.Foreground="{StaticResource CyanBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                            <ToggleButton x:Name="WorkWhy" DockPanel.Dock="Right" Style="{StaticResource ChipToggle}" Content="{th:Loc turn.why}" Margin="10,0,0,0" AutomationProperties.Name="Why I started this work"
+                                                          Visibility="{Binding HasWhy, Converter={StaticResource BoolToVis}}"/>
+                                            <Ellipse DockPanel.Dock="Right" Width="7" Height="7" Fill="{StaticResource PulseBrush}" Margin="10,0,0,0" VerticalAlignment="Center" th:Motion.PulseMode="Working"/>
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"
+                                                       Visibility="{Binding IsShortWork, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Text="{Binding Headline}" Style="{StaticResource Text.Body}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Visibility="{Binding IsLongBody, Converter={StaticResource BoolToVis}}"/>
+                                        </DockPanel>
+                                        <!-- FX 2026-12-14 (E5): a work result (the deliverable) in full, rendered, never cut with "..." -->
+                                        <StackPanel Margin="26,10,0,0" Visibility="{Binding IsLongBody, Converter={StaticResource BoolToVis}}">
+                                            <local:MarkdownView x:Name="WorkMarkdown" Markdown="{Binding Text}" Foreground="{StaticResource InkBrush}" AutomationProperties.Name="Work result"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Button x:Name="CopyWorkButton" Content="{th:Loc turn.copy}" Command="{Binding CopyCommand}" Style="{StaticResource PillButton}" Padding="12,3"
+                                                        AutomationProperties.Name="Copy the whole result" AutomationProperties.AutomationId="CopyWorkButton"/>
+                                                <TextBlock Text="{Binding CopiedText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource CyanBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Why}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}" Margin="26,6,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding IsChecked, ElementName=WorkWhy, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </Border>
+                                <!-- Remember: small "noted" chip -->
+                                <Border x:Name="RememberCard" HorizontalAlignment="Left" CornerRadius="{StaticResource RadiusPill}" Padding="12,4" BorderThickness="1"
+                                        BorderBrush="#405B7BFF" Background="#145B7BFF">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Kind}" Value="Remember"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource Icon.Brain}" Style="{StaticResource IconPath16}" TextElement.Foreground="{StaticResource PrimaryHiBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{th:Loc turn.noted}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource PrimaryHiBrush}" FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="460" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <!-- "why no brain answered": ONE system note directly under the degraded line (same neutral, centred note style); DataContext = the note -->
+                                <Border x:Name="AttachedNoteCard" Grid.Row="1" DataContext="{Binding AttachedNote}" HorizontalAlignment="Center" MaxWidth="620" Margin="0,12,0,0"
+                                        Background="#0FFFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusM}" Padding="14,8"
+                                        AutomationProperties.Name="{Binding Text}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <Ellipse Style="{StaticResource VaaniDot}" Fill="{StaticResource WarnBrush}" Width="7" Height="7" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{th:Loc brain.note.title}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource CyanBrush}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding TimeText}" Style="{StaticResource Text.Caption}" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                        <TextBox Text="{Binding Text, Mode=OneWay}" Style="{StaticResource SelectableText}" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontBody}"
+                                                 AutomationProperties.Name="Why my brain did not answer"/>
+                                        <ItemsControl x:Name="AttachedNoteActions" ItemsSource="{Binding NoteActions}" IsTabStop="False" Margin="0,10,0,0"
+                                                      Visibility="{Binding HasNoteActions, Converter={StaticResource BoolToVis}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{Binding Label}" Command="{Binding Command}" AutomationProperties.Name="{Binding Label}" Padding="14,4" MinHeight="34" Margin="0,0,8,4">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PillButton}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsPrimary}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource AccentGradientBrush}"/>
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryHiBrush}"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding NoteStatus}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource CyanBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                                   Visibility="{Binding NoteStatus, Converter={StaticResource HasText}}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <TextBlock x:Name="StatusLine" Grid.Row="1" Text="{Binding StatusLine}" Foreground="{StaticResource WarnBrush}" Margin="24,4,24,0" TextWrapping="Wrap"
+                       Visibility="{Binding StatusLine, Converter={StaticResource HasText}}"/>
+
+            <!-- mic status (the truth: off / listening / transcribing / heard) and the plain-words notice near the mic -->
+            <Grid x:Name="MicStatusRow" Grid.Row="2" Margin="24,6,20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="MicNoticeBox" Grid.Column="0" HorizontalAlignment="Left" CornerRadius="{StaticResource RadiusS}" Padding="10,4" BorderThickness="1" Margin="0,0,12,0"
+                        Visibility="{Binding Mic.MicNotice, Converter={StaticResource HasText}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#145B7BFF"/>
+                            <Setter Property="BorderBrush" Value="#335B7BFF"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Mic.MicNoticeIsProblem}" Value="True">
+                                    <Setter Property="Background" Value="#1FD98A0B"/>
+                                    <Setter Property="BorderBrush" Value="#80D98A0B"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <DockPanel>
+                        <Button x:Name="MicNoticeDismiss" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="24" Height="24" Margin="8,0,0,0" VerticalAlignment="Top"
+                                Command="{Binding Mic.DismissNoticeCommand}" ToolTip="{th:Loc mic.notice.dismiss}" AutomationProperties.Name="Dismiss this notice">
+                            <Path Data="{StaticResource Icon.Close}" Style="{StaticResource IconPath16}"/>
+                        </Button>
+                        <TextBlock x:Name="MicNotice" Text="{Binding Mic.MicNotice}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                    <Setter Property="Foreground" Value="{StaticResource InkSoftBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Mic.MicNoticeIsProblem}" Value="True"><Setter Property="Foreground" Value="#FFC56B"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </DockPanel>
+                </Border>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                    <Ellipse Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource InkMutedBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mic.State}" Value="Listening"><Setter Property="Fill" Value="{StaticResource CyanBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Mic.State}" Value="Heard"><Setter Property="Fill" Value="{StaticResource OkBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock x:Name="MicLabel" Text="{Binding Mic.MicStatusText, Converter={StaticResource MicShortLabel}}" Style="{StaticResource Text.Caption}" TextWrapping="NoWrap" VerticalAlignment="Center"
+                               ToolTip="{Binding Mic.MicStatusText}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- input bar: large rounded box, send, and the prominent mic with its live level ring -->
+            <Grid x:Name="InputBar" Grid.Row="3" Margin="16,8,16,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- owner 2026-12-15: attach a file or a folder path to the message -->
+                <Button x:Name="AttachButton" Grid.Column="0" Width="48" Height="48" Margin="0,0,10,0" Style="{StaticResource RoundButton}" TabIndex="2"
+                        VerticalAlignment="Center" ToolTip="{th:Loc attach}" AutomationProperties.Name="Attach a file or folder" Click="OnAttachClick">
+                    <Path Data="{StaticResource Icon.Attach}" Style="{StaticResource IconPath}" TextElement.Foreground="White"/>
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="AttachMenu">
+                            <MenuItem x:Name="AttachFileItem" Header="{th:Loc attach.file}" Command="{Binding AttachFileCommand}" AutomationProperties.Name="Attach a file"/>
+                            <MenuItem x:Name="AttachFolderItem" Header="{th:Loc attach.folder}" Command="{Binding AttachFolderCommand}" AutomationProperties.Name="Attach a folder"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <TextBox x:Name="InputBox" Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}" TabIndex="0" AcceptsReturn="False" MaxLines="4" MinHeight="56"
+                             Style="{StaticResource RoundTextBox}" Background="#B30B1442" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1"
+                             Foreground="{StaticResource InkBrush}" CaretBrush="{StaticResource CyanBrush}" Padding="22,12"
+                             AutomationProperties.Name="Message input" AutomationProperties.HelpText="Type a message, or press the microphone to speak. Ctrl+K focuses this box.">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding SendCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock x:Name="InputPlaceholder" Text="{th:Loc input.placeholder}" IsHitTestVisible="False" Margin="25,0,16,0" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.BodyLarge}">
+                                <Setter Property="Foreground" Value="{StaticResource InkMutedBrush}"/>
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding InputText}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <Button x:Name="SendButton" Grid.Column="2" Width="48" Height="48" Margin="12,0,0,0" Style="{StaticResource RoundButton}" Command="{Binding SendCommand}" TabIndex="1"
+                        VerticalAlignment="Center" ToolTip="{th:Loc send}" AutomationProperties.Name="Send message">
+                    <Path Data="{StaticResource Icon.Send}" Style="{StaticResource IconPath}" TextElement.Foreground="White"/>
+                </Button>
+                <!-- mic: the level ring grows with the input level; the outer ring pulses while listening -->
+                <Grid Grid.Column="3" Width="72" Height="72" Margin="10,-8,-4,-8" VerticalAlignment="Center">
+                    <Ellipse x:Name="MicPulseRing" Width="66" Height="66" Stroke="{StaticResource CyanBrush}" StrokeThickness="1.5" IsHitTestVisible="False"
+                             th:Motion.PulseMode="{Binding Mic.State, Converter={StaticResource MicPulse}}">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mic.State}" Value="Listening"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <Ellipse x:Name="MicLevelRing" Width="56" Height="56" StrokeThickness="3" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5"
+                             Opacity="{Binding Mic.MicLevel, Converter={StaticResource MicLevelOpacity}}">
+                        <Ellipse.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#38E1FF" Offset="0"/>
+                                <GradientStop Color="#8B5CFF" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Ellipse.Stroke>
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform ScaleX="{Binding Mic.MicLevel, Converter={StaticResource MicLevelScale}}" ScaleY="{Binding Mic.MicLevel, Converter={StaticResource MicLevelScale}}"/>
+                        </Ellipse.RenderTransform>
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mic.State}" Value="Listening"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <Button x:Name="MicButton" Width="56" Height="56" Command="{Binding MicCommand}" TabIndex="2" IsEnabled="{Binding Mic.CanListen}"
+                            ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Microphone" AutomationProperties.HelpText="{Binding Mic.MicStatusText}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource RoundButton}">
+                                <Setter Property="ToolTip" Value="{Binding Mic.MicStatusText}"/>
+                                <Setter Property="Background" Value="{StaticResource AccentGradientBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Mic.State}" Value="Listening">
+                                        <Setter Property="Background">
+                                            <Setter.Value>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#1FB8E0" Offset="0"/>
+                                                    <GradientStop Color="#6B3FF0" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Mic.State}" Value="Heard"><Setter Property="BorderBrush" Value="{StaticResource OkBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Mic.CanListen}" Value="False">
+                                        <Setter Property="ToolTip" Value="{Binding Mic.CannotListenReason}"/>
+                                        <Setter Property="Background" Value="{StaticResource Night2Brush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path TextElement.Foreground="White">
+                            <Path.Style>
+                                <Style TargetType="Path" BasedOn="{StaticResource IconPath24}">
+                                    <Setter Property="Data" Value="{StaticResource Icon.Mic}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Mic.CanListen}" Value="False"><Setter Property="Data" Value="{StaticResource Icon.MicOff}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

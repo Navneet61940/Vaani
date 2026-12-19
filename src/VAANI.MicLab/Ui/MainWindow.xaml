@@ -1,0 +1,535 @@
+<Window x:Class="VAANI.MicLab.Ui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:VAANI.MicLab.Ui"
+        Title="Vaani Mic Lab" Width="1440" Height="900" MinWidth="980" MinHeight="620"
+        Foreground="{StaticResource Ink}"
+        FontFamily="{StaticResource UiFont}" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
+        WindowStartupLocation="CenterScreen">
+    <Grid x:Name="Root" Background="{StaticResource Night0}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================================================= header -->
+        <Border Grid.Row="0" Background="{StaticResource Night1}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Data="M 2 18 L 2 4 L 12 14 L 22 4 L 22 18" Stroke="{StaticResource PrimaryHi}" StrokeThickness="5" StrokeLineJoin="Round"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,10,0" Height="24" Width="24" Stretch="None"
+                          AutomationProperties.Name="Vaani mark"/>
+                    <TextBlock Text="VAANI" FontSize="17" FontWeight="Bold" Foreground="{StaticResource PrimaryHi}" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="22" Fill="{StaticResource LineStrong}" Margin="16,0"/>
+                    <TextBlock Text="Vaani Mic Lab" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="microphone + Whisper test bench: Hindi, Hinglish, English" Style="{StaticResource Caption}" Margin="16,3,0,0"
+                               VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Style="{StaticResource Chip}" Background="{Binding DeviceTone, Converter={StaticResource ToneBg}}" BorderBrush="{Binding DeviceTone, Converter={StaticResource ToneFg}}"
+                            AutomationProperties.Name="Device kind">
+                        <TextBlock Text="{Binding DeviceKindText}" FontSize="12" Foreground="{Binding DeviceTone, Converter={StaticResource ToneFg}}"/>
+                    </Border>
+                    <Border Style="{StaticResource Chip}" Background="#22A9B1D6" BorderBrush="{StaticResource Line}" AutomationProperties.Name="Model">
+                        <TextBlock Text="{Binding ModelName}" FontSize="12" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
+                    </Border>
+                    <Border Style="{StaticResource Chip}" Background="#22A9B1D6" BorderBrush="{StaticResource Line}" AutomationProperties.Name="Threads">
+                        <TextBlock Text="{Binding ThreadsText}" FontSize="12"/>
+                    </Border>
+                    <Border Style="{StaticResource Chip}" Margin="0" Background="{Binding StateTone, Converter={StaticResource ToneBg}}" BorderBrush="{Binding StateTone, Converter={StaticResource ToneFg}}"
+                            AutomationProperties.Name="State">
+                        <TextBlock Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StateTone, Converter={StaticResource ToneFg}}"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================================================= sample ribbon -->
+        <Border Grid.Row="1" Background="{StaticResource Pulse}" Padding="20,5" Visibility="{Binding IsSample, Converter={StaticResource BoolVis}}">
+            <TextBlock Text="SAMPLE DATA - not a measurement. This window shows made-up values to check the layout; no microphone is open and no model is loaded."
+                       Foreground="{StaticResource Night0}" FontWeight="Bold" FontSize="12"/>
+        </Border>
+
+        <!-- ================================================= body -->
+        <Grid Grid.Row="2" Margin="16,16,16,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LeftCol" Width="330"/>
+                <ColumnDefinition Width="*" MinWidth="360"/>
+                <ColumnDefinition x:Name="RightCol" Width="560"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- == LEFT: input -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,14,0" Focusable="False">
+                <StackPanel Margin="0,0,6,0">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="INPUT DEVICE" Style="{StaticResource SectionTitle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Display"
+                                          IsEnabled="{Binding CanEditInput}" AutomationProperties.Name="Microphone device"/>
+                                <Button Grid.Column="1" Content="Refresh" Margin="8,0,0,0" Command="{Binding RefreshDevicesCommand}" Style="{StaticResource SmallButton}"
+                                        AutomationProperties.Name="Refresh device list"/>
+                            </Grid>
+                            <Border Visibility="{Binding HasDeviceBanner, Converter={StaticResource BoolVis}}" Background="{StaticResource WarnBg}" BorderBrush="{StaticResource Warn}"
+                                    BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,12,0,0" AutomationProperties.Name="Device warning">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DeviceBannerEn}" Foreground="{StaticResource Warn}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13"/>
+                                    <TextBlock Text="{Binding DeviceBannerHi}" Foreground="{StaticResource Warn}" FontFamily="{StaticResource HindiFont}" TextWrapping="Wrap" FontSize="14" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Button Content="Room check" Command="{Binding RoomCheckCommand}" Style="{StaticResource SmallButton}" AutomationProperties.Name="Room check, measure the noise floor for 1.5 seconds"/>
+                                <TextBlock Grid.Column="1" Text="{Binding RoomText}" Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="{Binding RoomVerdictEn}" Style="{StaticResource Caption}" Foreground="{StaticResource Ink}" Margin="0,8,0,0"/>
+                            <TextBlock Text="{Binding RoomVerdictHi}" Style="{StaticResource Caption}" Foreground="{StaticResource Ink}" FontFamily="{StaticResource HindiFont}" FontSize="13" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="MODEL AND LANGUAGE" Style="{StaticResource SectionTitle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" DisplayMemberPath="Display"
+                                          IsEnabled="{Binding CanEditInput}" AutomationProperties.Name="Whisper model"/>
+                                <Button Grid.Column="1" Content="Browse..." Margin="8,0,0,0" Command="{Binding BrowseModelCommand}" Style="{StaticResource SmallButton}"
+                                        AutomationProperties.Name="Browse for a ggml model file"/>
+                            </Grid>
+                            <TextBlock Text="{Binding ModelInfoText}" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+
+                            <TextBlock Text="Language mode" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" DisplayMemberPath="Label"
+                                      IsEnabled="{Binding CanEditInput}" AutomationProperties.Name="Language mode"/>
+                            <TextBlock Text="{Binding LanguageHint}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+
+                            <Grid Margin="0,12,0,5">
+                                <TextBlock Text="CPU threads" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding ThreadsText}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Slider Minimum="2" Maximum="14" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Threads}" IsEnabled="{Binding CanEditInput}"
+                                    AutomationProperties.Name="CPU threads, 2 to 14"/>
+
+                            <Grid Margin="0,12,0,5">
+                                <CheckBox Content="Temperature" IsChecked="{Binding UseTemperature}" FontSize="12" AutomationProperties.Name="Set temperature"/>
+                                <TextBlock Text="{Binding TemperatureText}" HorizontalAlignment="Right" FontSize="12"/>
+                            </Grid>
+                            <Slider Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Temperature}" IsEnabled="{Binding UseTemperature}"
+                                    AutomationProperties.Name="Temperature, 0 to 1"/>
+                            <Grid Margin="0,12,0,5">
+                                <TextBlock Text="Beam size" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding BeamText}" HorizontalAlignment="Right" FontSize="12"/>
+                            </Grid>
+                            <Slider Minimum="0" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding BeamSize}" AutomationProperties.Name="Beam size, 0 means model default"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="RECORDING" Style="{StaticResource SectionTitle}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Content="Toggle" IsChecked="{Binding ToggleMode}" GroupName="recmode" AutomationProperties.Name="Record mode toggle"/>
+                                <RadioButton Content="Hold to talk" IsChecked="{Binding HoldMode}" GroupName="recmode" Margin="22,0,0,0" AutomationProperties.Name="Record mode hold to talk"/>
+                            </StackPanel>
+                            <CheckBox Content="Auto-stop on silence" IsChecked="{Binding AutoStop}" Margin="0,14,0,0" AutomationProperties.Name="Auto-stop on silence"/>
+                            <Grid Margin="0,12,0,5">
+                                <TextBlock Text="Silence before stop" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding SilenceText}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Slider Minimum="300" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True" Value="{Binding SilenceMs}" IsEnabled="{Binding AutoStop}"
+                                    AutomationProperties.Name="Silence in milliseconds before auto-stop, 300 to 2000"/>
+                            <Grid Margin="0,12,0,5">
+                                <TextBlock Text="Voice threshold" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding ThresholdText}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Slider Minimum="0.005" Maximum="0.1" TickFrequency="0.005" IsSnapToTickEnabled="True" Value="{Binding Threshold}"
+                                    AutomationProperties.Name="Voice detection threshold"/>
+                            <Grid Margin="0,12,0,5">
+                                <TextBlock Text="Max length" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding MaxLengthText}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Slider Minimum="5" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding MaxSeconds}" AutomationProperties.Name="Maximum take length in seconds"/>
+                            <CheckBox Content="Streaming experiment (live partial text)" IsChecked="{Binding Streaming}" Margin="0,14,0,0" AutomationProperties.Name="Streaming experiment"/>
+                            <TextBlock Text="Default off. Shows partial text while you speak and measures its delay." Style="{StaticResource Caption}" Margin="29,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- == CENTRE: record + level + result -->
+            <ScrollViewer x:Name="CenterScroll" Grid.Column="1" Margin="0,0,14,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <Grid MinHeight="{Binding ViewportHeight, ElementName=CenterScroll}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="330"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16,18">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Button x:Name="RecordButton" Width="132" Height="132" Focusable="True" AutomationProperties.Name="Record or stop"
+                                Click="RecordButton_Click" PreviewMouseLeftButtonDown="RecordButton_Down" PreviewMouseLeftButtonUp="RecordButton_Up"
+                                IsEnabled="{Binding RecordEnabled}" ToolTip="{Binding RecordBlockedReason}" ToolTipService.ShowOnDisabled="True">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid Width="132" Height="132" Background="Transparent">
+                                        <Ellipse x:Name="ring" Width="132" Height="132" Stroke="{StaticResource Pulse}" StrokeThickness="3" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                            <Ellipse.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Ellipse.RenderTransform>
+                                        </Ellipse>
+                                        <Ellipse x:Name="disc" Width="108" Height="108" Fill="{StaticResource Primary}" Stroke="{StaticResource PrimaryHi}" StrokeThickness="2"/>
+                                        <Ellipse x:Name="dot" Width="34" Height="34" Fill="White"/>
+                                        <Rectangle x:Name="sq" Width="30" Height="30" RadiusX="5" RadiusY="5" Fill="White" Visibility="Collapsed"/>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="disc" Property="Fill" Value="{StaticResource PrimaryHi}"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="disc" Property="Stroke" Value="White"/>
+                                            <Setter TargetName="disc" Property="StrokeThickness" Value="3"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                                        <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                                            <Setter TargetName="dot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="sq" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="disc" Property="Fill" Value="{StaticResource Pulse}"/>
+                                            <Setter TargetName="disc" Property="Stroke" Value="{StaticResource Pulse}"/>
+                                            <Setter TargetName="ring" Property="Opacity" Value="0.7"/>
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="pulseSb">
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.84" To="1.0" Duration="0:0:1.2"/>
+                                                        <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.84" To="1.0" Duration="0:0:1.2"/>
+                                                        <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="Opacity" From="0.9" To="0.0" Duration="0:0:1.2"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="pulseSb"/></DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding RecordLabelEn}" FontSize="30" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding RecordLabelHi}" FontSize="22" FontFamily="{StaticResource HindiFont}" Foreground="{StaticResource InkSoft}" Margin="0,2,0,0"/>
+                            <TextBlock Text="{Binding RecordHint}" Style="{StaticResource Caption}" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding RecordBlockedReason}" Foreground="{StaticResource Warn}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock Text="LIVE LEVEL (dBFS)" Style="{StaticResource SectionTitle}" Margin="0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" AutomationProperties.Name="Speech detected lamp">
+                                <Ellipse Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource Night3}"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding SpeechDetected}" Value="True"><Setter Property="Fill" Value="{StaticResource Ok}"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding SpeechText}" FontSize="12" Foreground="{StaticResource InkSoft}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition Width="*"/><ColumnDefinition Width="104"/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <TextBlock Text="PEAK" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                            <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding PeakNorm, Mode=OneWay}" AutomationProperties.Name="Peak level"/>
+                            <TextBlock Grid.Column="2" Text="{Binding PeakText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas" FontSize="13"/>
+                            <TextBlock Grid.Row="1" Text="RMS" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                            <ProgressBar Grid.Row="1" Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding RmsNorm, Mode=OneWay}" Margin="0,8,0,0" AutomationProperties.Name="RMS level"/>
+                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RmsText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Consolas" FontSize="13" Margin="0,8,0,0"/>
+                            <Grid Grid.Row="2" Grid.Column="1" Margin="2,4,2,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="-60" Style="{StaticResource Caption}" FontSize="11"/>
+                                <TextBlock Grid.Column="1" Text="-48" Style="{StaticResource Caption}" FontSize="11"/>
+                                <TextBlock Grid.Column="2" Text="-36" Style="{StaticResource Caption}" FontSize="11"/>
+                                <TextBlock Grid.Column="3" Text="-24" Style="{StaticResource Caption}" FontSize="11"/>
+                                <TextBlock Grid.Column="4" Text="-12" Style="{StaticResource Caption}" FontSize="11"/>
+                                <TextBlock Grid.Column="4" Text="0" Style="{StaticResource Caption}" FontSize="11" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </Grid>
+                        <Border Visibility="{Binding NoSignal, Converter={StaticResource BoolVis}}" Background="{StaticResource WarnBg}" BorderBrush="{StaticResource Warn}" BorderThickness="1"
+                                CornerRadius="8" Padding="12,8" Margin="0,12,0,0" AutomationProperties.Name="No signal warning">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static ui:MainViewModel.NoSignalTextEn}" Foreground="{StaticResource Warn}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13"/>
+                                <TextBlock Text="{x:Static ui:MainViewModel.NoSignalTextHi}" Foreground="{StaticResource Warn}" FontFamily="{StaticResource HindiFont}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Visibility="{Binding Clipping, Converter={StaticResource BoolVis}}" Background="{StaticResource BadBg}" BorderBrush="{StaticResource Bad}" BorderThickness="1"
+                                CornerRadius="8" Padding="12,8" Margin="0,12,0,0" AutomationProperties.Name="Clipping warning">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static ui:MainViewModel.ClippingTextEn}" Foreground="{StaticResource Bad}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13"/>
+                                <TextBlock Text="{x:Static ui:MainViewModel.ClippingTextHi}" Foreground="{StaticResource Bad}" FontFamily="{StaticResource HindiFont}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="RESULT" Style="{StaticResource SectionTitle}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                            <WrapPanel Grid.Column="1" Visibility="{Binding HasResult, Converter={StaticResource BoolVis}}">
+                                <Border Style="{StaticResource Chip}" Background="{StaticResource Primary}" BorderBrush="{StaticResource PrimaryHi}" AutomationProperties.Name="Detected language">
+                                    <TextBlock Text="{Binding ResultLanguage}" FontSize="12" FontWeight="SemiBold"/>
+                                </Border>
+                                <Border Style="{StaticResource Chip}" Background="#22A9B1D6" BorderBrush="{StaticResource Line}" AutomationProperties.Name="Confidence">
+                                    <TextBlock Text="{Binding ResultConfidence}" FontSize="12"/>
+                                </Border>
+                                <Border Style="{StaticResource Chip}" Background="#22A9B1D6" BorderBrush="{StaticResource Line}" AutomationProperties.Name="Audio length">
+                                    <TextBlock Text="{Binding ResultAudio}" FontSize="12"/>
+                                </Border>
+                                <Border Style="{StaticResource Chip}" Background="#22A9B1D6" BorderBrush="{StaticResource Line}" AutomationProperties.Name="Realtime factor">
+                                    <TextBlock Text="{Binding ResultRtf}" FontSize="12"/>
+                                </Border>
+                            </WrapPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,8,0,0">
+                            <TextBlock Visibility="{Binding ShowEmptyResult, Converter={StaticResource BoolVis}}" Style="{StaticResource Caption}" FontSize="14"
+                                       Text="No take yet. Press Record, speak, and the text appears here exactly as Whisper produced it. / अभी कोई रिकॉर्डिंग नहीं। रिकॉर्ड दबाएँ और बोलें।"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <StackPanel>
+                                    <TextBox Text="{Binding ResultText, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" FontSize="27" FontFamily="{StaticResource HindiFont}"
+                                             AutomationProperties.Name="Transcribed text"/>
+                                    <TextBox Text="{Binding ErrorText, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" Foreground="{StaticResource Bad}" FontSize="14" Margin="0,8,0,0"
+                                             Visibility="{Binding HasError, Converter={StaticResource BoolVis}}" AutomationProperties.Name="Error text"/>
+                                    <StackPanel Visibility="{Binding HasPartial, Converter={StaticResource BoolVis}}" Margin="0,14,0,0">
+                                        <TextBlock Text="LIVE PARTIAL (streaming experiment)" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding PartialText, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" FontSize="17" FontFamily="{StaticResource HindiFont}" Foreground="{StaticResource InkSoft}"
+                                                 AutomationProperties.Name="Live partial text"/>
+                                        <TextBlock Text="{Binding PartialLatencyText}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2" Margin="0,12,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolVis}}">
+                            <ui:SegmentBar Segments="{Binding TimingSegments}" Height="14" AutomationProperties.Name="Stage timings bar"/>
+                            <ItemsControl ItemsSource="{Binding TimingSegments}" Margin="0,8,0,0">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                                            <Rectangle Width="10" Height="10" RadiusX="2" RadiusY="2" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding Tone, Converter={StaticResource ToneFg}}"/>
+                                            <TextBlock Text="{Binding Legend}" FontSize="12" Foreground="{StaticResource InkSoft}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding AfterSpeechText}" FontSize="12" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding StreamingSummaryText}" FontSize="12" Foreground="{StaticResource PrimaryHi}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding HasStreamingSummary, Converter={StaticResource BoolVis}}" AutomationProperties.Name="Streaming summary"/>
+                            <TextBlock Text="{Binding ResultEngine}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+            </ScrollViewer>
+
+            <!-- == RIGHT: tabs -->
+            <TabControl x:Name="Tabs" Grid.Column="2" AutomationProperties.Name="Lab tabs">
+                <!-- History -->
+                <TabItem Header="History" AutomationProperties.Name="History tab">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <ListBox ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistory}" AutomationProperties.Name="Takes, newest first">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PrimaryHi}"/>
+                                        <TextBlock Text="{Binding Text}" FontFamily="{StaticResource HindiFont}" FontSize="16" TextWrapping="Wrap" MaxHeight="72" TextTrimming="CharacterEllipsis" Margin="0,4,0,4">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                                                    <Style.Triggers><DataTrigger Binding="{Binding IsError}" Value="True"><Setter Property="Foreground" Value="{StaticResource Bad}"/></DataTrigger></Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Meta}" Style="{StaticResource Caption}" FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Style="{StaticResource Caption}" FontSize="14" Margin="6,6,0,0" VerticalAlignment="Top"
+                                   Text="No takes yet. Each recording is kept here; select one to transcribe it again with the current settings.">
+                            <TextBlock.Visibility>
+                                <Binding Path="History.Count" Converter="{StaticResource CountToVisibility}"/>
+                            </TextBlock.Visibility>
+                        </TextBlock>
+                        <WrapPanel Grid.Row="1" Margin="0,10,0,0">
+                            <Button Content="Re-transcribe with current settings" Command="{Binding RetranscribeCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                                    AutomationProperties.Name="Re-transcribe the selected take with the current settings"/>
+                            <Button Content="Add to compare" Command="{Binding AddToCompareCommand}" AutomationProperties.Name="Add the selected take to compare A/B"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- Compare -->
+                <TabItem Header="Compare A/B" AutomationProperties.Name="Compare tab">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Take to compare" Style="{StaticResource Caption}" Margin="0,0,0,5"/>
+                            <ComboBox ItemsSource="{Binding CompareTakes}" SelectedItem="{Binding SelectedCompareTake}" DisplayMemberPath="Title" AutomationProperties.Name="Take to compare"/>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Threads 4 / 8 / 12 / 14" Command="{Binding RunThreadGridCommand}" Style="{StaticResource SmallButton}" Margin="0,0,8,6" AutomationProperties.Name="Run thread grid"/>
+                                <Button Content="All models" Command="{Binding RunModelGridCommand}" Style="{StaticResource SmallButton}" Margin="0,0,8,6" AutomationProperties.Name="Run model grid"/>
+                                <Button Content="All languages" Command="{Binding RunLanguageGridCommand}" Style="{StaticResource SmallButton}" Margin="0,0,8,6" AutomationProperties.Name="Run language grid"/>
+                                <Button Content="Clear" Command="{Binding ClearCompareCommand}" Style="{StaticResource SmallButton}" Margin="0,0,0,6" AutomationProperties.Name="Clear compare table"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding CompareStatus}" Style="{StaticResource Caption}" Margin="0,2,0,8"/>
+                        <DataGrid Grid.Row="2" ItemsSource="{Binding CompareRows}" AutomationProperties.Name="Compare table" HorizontalScrollBarVisibility="Auto" FontSize="12">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Model / language" Width="130">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Model}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" FontSize="11"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Text" Width="*" MinWidth="150">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontFamily="{StaticResource HindiFont}" FontSize="14"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="WER" Binding="{Binding Wer}" Width="64"/>
+                                <DataGridTextColumn Header="CER" Binding="{Binding Cer}" Width="64"/>
+                                <DataGridTextColumn Header="Time" Binding="{Binding TranscribeMs}" Width="72"/>
+                                <DataGridTextColumn Header="RTF" Binding="{Binding Rtf}" Width="62"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+
+                <!-- Accuracy -->
+                <TabItem Header="Accuracy Lab" AutomationProperties.Name="Accuracy lab tab">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Margin="0,0,6,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SentenceHeader}" Foreground="{StaticResource PrimaryHi}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding SentencePosition}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Prev" Command="{Binding PrevSentenceCommand}" Style="{StaticResource SmallButton}" Margin="0,0,8,0" AutomationProperties.Name="Previous sentence"/>
+                                    <Button Content="Next" Command="{Binding NextSentenceCommand}" Style="{StaticResource SmallButton}" AutomationProperties.Name="Next sentence"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Reference (editable, this is what the score is measured against)" Style="{StaticResource Caption}" Margin="0,12,0,5"/>
+                            <TextBox Text="{Binding ReferenceText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" FontSize="18"
+                                     FontFamily="{StaticResource HindiFont}" AutomationProperties.Name="Reference sentence"/>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="Record and score" Command="{Binding RecordAndScoreCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" AutomationProperties.Name="Record and score this sentence"/>
+                                <Button Content="Self-test (SYNTHETIC voice, not a human)" Command="{Binding SyntheticSelfTestCommand}" Margin="0,0,0,8"
+                                        AutomationProperties.Name="Self-test with a synthetic voice, not a human"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding AccuracyStatus}" FontSize="12" TextWrapping="Wrap"/>
+
+                            <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="SCORE" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="{Binding AccuracyOverall}" FontSize="13" FontWeight="SemiBold"/>
+                                    <ItemsControl ItemsSource="{Binding LanguageAverages}" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Language}" FontSize="13"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Count, StringFormat='n={0}'}" Style="{StaticResource Caption}"/>
+                                                    <TextBlock Grid.Column="2" FontSize="13" Foreground="{StaticResource InkSoft}">
+                                                        <Run Text="WER&#160;"/><Run Text="{Binding Wer, Mode=OneWay}" Foreground="{StaticResource Ink}"/><Run Text="&#160;&#160;&#160;&#160;CER&#160;"/><Run Text="{Binding Cer, Mode=OneWay}" Foreground="{StaticResource Ink}"/>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="WORST SENTENCES" Style="{StaticResource SectionTitle}" Margin="0,12,0,6"/>
+                                    <ItemsControl ItemsSource="{Binding WorstRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,8">
+                                                    <TextBlock FontSize="12" Foreground="{StaticResource InkSoft}">
+                                                        <Run Text="{Binding Id, Mode=OneWay}"/> | <Run Text="{Binding Language, Mode=OneWay}"/> | WER <Run Text="{Binding Wer, Mode=OneWay}" Foreground="{StaticResource Warn}"/> | CER <Run Text="{Binding Cer, Mode=OneWay}" Foreground="{StaticResource Warn}"/>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Hypothesis}" FontFamily="{StaticResource HindiFont}" FontSize="14" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button Content="Save session report" Command="{Binding SaveReportCommand}" Margin="0,0,8,6" AutomationProperties.Name="Save session report"/>
+                                <Button Content="Open session folder" Command="{Binding OpenSessionFolderCommand}" Margin="0,0,0,6" AutomationProperties.Name="Open session folder"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding ReportStatus}" Style="{StaticResource Caption}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Diagnostics -->
+                <TabItem Header="Diagnostics" AutomationProperties.Name="Diagnostics tab">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="CPU" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding DiagCpu, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" AutomationProperties.Name="CPU"/>
+                            <TextBlock Text="Threads used" Style="{StaticResource FieldLabel}" Margin="0,12,0,3"/>
+                            <TextBox Text="{Binding DiagThreads, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" AutomationProperties.Name="Threads used"/>
+                            <TextBlock Text="Model file, size, sha256 prefix" Style="{StaticResource FieldLabel}" Margin="0,12,0,3"/>
+                            <TextBox Text="{Binding DiagModel, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" AutomationProperties.Name="Model file"/>
+                            <TextBlock Text="whisper.dll" Style="{StaticResource FieldLabel}" Margin="0,12,0,3"/>
+                            <TextBox Text="{Binding DiagWhisperDll, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" AutomationProperties.Name="whisper.dll path"/>
+                            <TextBlock Text="Session folder" Style="{StaticResource FieldLabel}" Margin="0,12,0,3"/>
+                            <TextBox Text="{Binding SessionFolder, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" AutomationProperties.Name="Session folder"/>
+                            <TextBlock Text="Log file" Style="{StaticResource FieldLabel}" Margin="0,12,0,3"/>
+                            <TextBox Text="{Binding LogPath, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" AutomationProperties.Name="Log path"/>
+                            <WrapPanel Margin="0,14,0,0">
+                                <Button Content="Refresh" Command="{Binding RefreshDiagnosticsCommand}" Style="{StaticResource SmallButton}" Margin="0,0,8,0" AutomationProperties.Name="Refresh diagnostics"/>
+                                <Button Content="Open session folder" Command="{Binding OpenSessionFolderCommand}" Style="{StaticResource SmallButton}" AutomationProperties.Name="Open session folder"/>
+                            </WrapPanel>
+                            <TextBlock Text="LAST ERRORS (verbatim)" Style="{StaticResource SectionTitle}" Margin="0,18,0,6"/>
+                            <TextBlock Text="No errors." Style="{StaticResource Caption}">
+                                <TextBlock.Visibility><Binding Path="Errors.Count" Converter="{StaticResource CountToVisibility}"/></TextBlock.Visibility>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding Errors}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding Mode=OneWay}" Style="{StaticResource ReadOnlyText}" Foreground="{StaticResource Bad}" FontSize="13" Margin="0,0,0,6"
+                                                 AutomationProperties.Name="Error entry"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>

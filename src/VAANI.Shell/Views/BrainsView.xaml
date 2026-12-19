@@ -1,0 +1,118 @@
+<UserControl x:Class="VAANI.Shell.Views.BrainsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="14" Foreground="{DynamicResource St.Ink}"
+             AutomationProperties.Name="Brains" AutomationProperties.AutomationId="BrainsView">
+    <!-- BR 2026-12-19: one card per brain (OpenRouter, Gemini, Claude, OpenAI, Custom endpoint): switch, masked key, model, Test, priority. DataContext = BrainsViewModel. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Views/SettingsKit.xaml"/></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border x:Name="PageRoot" Background="{DynamicResource St.Page}" CornerRadius="20">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" th:Motion.FadeInOnLoad="True">
+            <StackPanel Margin="28,24,28,28" MaxWidth="900" HorizontalAlignment="Left">
+                <TextBlock Text="{th:LiveLoc brains.title}" Style="{StaticResource St.Text.H2}"/>
+                <TextBlock Text="{th:LiveLoc brains.subtitle}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,4,0,2"/>
+                <TextBlock Text="{th:LiveLoc brains.privacy}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <TextBlock x:Name="BrainsNotice" Text="{Binding Notice}" Style="{StaticResource St.Text.Warn}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding Notice, Converter={StaticResource HasText}}"/>
+                <Border Style="{StaticResource St.TonePill}" Tag="warn" CornerRadius="10" Padding="12,8" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                        Visibility="{Binding NoneOn, Converter={StaticResource BoolToVis}}">
+                    <TextBlock x:Name="BrainsNone" Text="{Binding NoneText}" Style="{StaticResource St.Text}" TextWrapping="Wrap"/>
+                </Border>
+
+                <ItemsControl x:Name="BrainCards" ItemsSource="{Binding Cards}" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource St.CardBox}" Padding="18" Margin="0,0,0,14" AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainCard_{0}}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Style="{StaticResource St.TonePill}" Tag="info" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding PriorityText}" Style="{StaticResource St.Text.Small}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource St.Text.CardTitle}" VerticalAlignment="Center"/>
+                                            <Border Style="{StaticResource St.TonePill}" Tag="warn" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{Binding ReasoningTip}"
+                                                    Visibility="{Binding IsReasoning, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="{Binding ReasoningBadge}" Style="{StaticResource St.Text.Small}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <Button Style="{StaticResource St.LinkButton}" Content="&#x25B2;" Command="{Binding MoveUpCommand}" IsEnabled="{Binding CanMoveUp}" ToolTip="{th:LiveLoc brains.up}"
+                                                    AutomationProperties.Name="{th:LiveLoc brains.up}" AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainUp_{0}}"/>
+                                            <Button Style="{StaticResource St.LinkButton}" Content="&#x25BC;" Command="{Binding MoveDownCommand}" IsEnabled="{Binding CanMoveDown}" ToolTip="{th:LiveLoc brains.down}"
+                                                    AutomationProperties.Name="{th:LiveLoc brains.down}" AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainDown_{0}}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding NoteText}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+
+                                    <CheckBox Style="{StaticResource St.Switch}" IsChecked="{Binding Enabled, Mode=TwoWay}" AutomationProperties.Name="{th:LiveLoc brains.enable}"
+                                              AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainSwitch_{0}}">
+                                        <TextBlock Text="{th:LiveLoc brains.enable}" Style="{StaticResource St.Text}"/>
+                                    </CheckBox>
+
+                                    <StackPanel Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+                                        <TextBlock Text="{th:LiveLoc brains.url.label}" Style="{StaticResource St.Text.Label}" Margin="0,0,0,6"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBox Style="{StaticResource St.Input}" Text="{Binding BaseUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc brains.url.label}"
+                                                     AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainUrl_{0}}"/>
+                                            <Button Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource St.Button}" Content="{th:LiveLoc brains.url.save}" Command="{Binding SaveUrlCommand}"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding UrlHintText}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{th:LiveLoc brains.key.label}" Style="{StaticResource St.Text.Label}" Margin="0,12,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <PasswordBox x:Name="KeyBox" Style="{StaticResource St.KeyBox}" AutomationProperties.Name="{th:LiveLoc brains.key.label}"
+                                                     AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainKey_{0}}"/>
+                                        <Button Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc brains.key.save}" Click="OnSaveKey"
+                                                Tag="{Binding ElementName=KeyBox}" AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainKeySave_{0}}"/>
+                                        <Button Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource St.Button}" Content="{th:LiveLoc brains.key.remove}" Command="{Binding RemoveKeyCommand}"/>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding KeyStateText}" Style="{StaticResource St.Text.Help}" AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainKeyState_{0}}"/>
+                                        <TextBlock Text="{Binding KeyHintText}" Style="{StaticResource St.Text.Help}" Margin="14,0,0,0"/>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{th:LiveLoc brains.model.label}" Style="{StaticResource St.Text.Label}" Margin="0,12,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBox Style="{StaticResource St.Input}" Text="{Binding Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc brains.model.label}"
+                                                 AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainModel_{0}}"/>
+                                        <Button Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource St.Button}" Content="{th:LiveLoc brains.model.save}" Command="{Binding SaveModelCommand}"/>
+                                    </Grid>
+                                    <StackPanel Visibility="{Binding HasSuggestions, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding SuggestText}" Style="{StaticResource St.Text.Help}" Margin="0,6,0,4" TextWrapping="Wrap"/>
+                                        <ItemsControl ItemsSource="{Binding Suggested}" IsTabStop="False">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource St.Button}" Margin="0,0,6,6" Padding="10,4" Content="{Binding}" CommandParameter="{Binding}"
+                                                            Command="{Binding DataContext.UseSuggestionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=2}}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button Style="{StaticResource St.PrimaryButton}" Content="{Binding TestLabel}" Command="{Binding TestCommand}" AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainTest_{0}}"/>
+                                        <TextBlock Text="{Binding Status}" Style="{StaticResource St.Text.Help}" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="{Binding Status, Converter={StaticResource HasText}}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding TestResultText}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding TestResultText, Converter={StaticResource HasText}}"
+                                               AutomationProperties.AutomationId="{Binding Id, StringFormat=BrainTestResult_{0}}" AutomationProperties.LiveSetting="Polite">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource St.Text.Warn}">
+                                                <Style.Triggers><DataTrigger Binding="{Binding TestOk}" Value="True"><Setter Property="Foreground" Value="{DynamicResource St.OkInk}"/></DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

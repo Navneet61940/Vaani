@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaani.local/osatlas.v1.schema.json",
+  "title": "Vaani OS Atlas, schema version 1",
+  "description": "One file holds { schema_version, actions[], playbooks[] } or ONE action object with schema_version. The C# validator (VAANI.OsAtlas.AtlasValidator, rules AT00-AT26) is authoritative; this schema is for editors and reviews. Keep both in step.",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+    "playbooks": { "type": "array", "items": { "$ref": "#/$defs/playbook" } }
+  },
+  "$defs": {
+    "os": { "enum": ["windows11", "windows10", "linux_generic", "ubuntu", "centos", "macos", "android", "ios"] },
+    "risk": { "enum": ["L1", "L2", "L3"], "description": "L1 read only, L2 reversible change, L3 serious / destructive (always asks with the exact command)" },
+    "verified": { "enum": ["VERIFIED_LOCAL", "HELP_CHECKED", "REFERENCE_ONLY"], "description": "VERIFIED_LOCAL = executed / checked on the build PC (Windows only, needs verified_evidence); HELP_CHECKED = the command exists per local help / -WhatIf; REFERENCE_ONLY = from documentation knowledge, not executable here" },
+    "domain": { "enum": ["files", "apps", "processes", "services", "network", "power", "display", "audio", "input", "clipboard", "screenshot", "users", "security", "packages", "disk", "hardware", "system", "time", "logs", "settings", "accessibility", "notifications", "scheduling", "backup", "virtualization", "troubleshooting", "bluetooth", "printing", "shell"] },
+    "intents": {
+      "type": "object", "additionalProperties": false, "required": ["en", "hi", "hinglish"],
+      "properties": {
+        "en": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "English, Roman script" },
+        "hi": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Hindi, Devanagari script (every item)" },
+        "hinglish": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Hinglish, Roman script only" }
+      }
+    },
+    "confirm": {
+      "type": "object", "additionalProperties": false, "required": ["en", "hi", "hinglish"],
+      "properties": { "en": { "type": "string" }, "hi": { "type": "string" }, "hinglish": { "type": "string" } }
+    },
+    "arg": {
+      "type": "object", "additionalProperties": false, "required": ["name", "type", "hint"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+        "type": { "enum": ["path", "string", "int", "enum", "bool"] },
+        "required": { "type": "boolean" },
+        "pattern": { "type": ["string", "null"], "description": "anchored regex (^...$); REQUIRED for type string" },
+        "min": { "type": "integer" }, "max": { "type": "integer" },
+        "values": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9_.:+-]{1,64}$" } },
+        "sensitive": { "type": "boolean", "description": "masked (****) in confirmations, logs and audit" },
+        "hint": { "type": "string" },
+        "allow_leading_dash": { "type": "boolean" }
+      }
+    },
+    "step_ref": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "action_id": { "type": "string" },
+        "argv": { "type": "array", "items": { "type": "string" }, "description": "literal argv, no placeholders" },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "variant": {
+      "type": "object", "additionalProperties": false, "required": ["verified"],
+      "properties": {
+        "inherit": { "$ref": "#/$defs/os", "description": "copy a sibling variant first; verified is never inherited" },
+        "method": { "enum": ["cli", "api", "uri", "shortcut", "gui_steps", "not_available"] },
+        "shell": { "enum": ["powershell", "cmd", "bash", "zsh", "adb", "shortcuts_app", "none"] },
+        "argv": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "one element per argument; a path/string placeholder {{name}} must be a WHOLE element" },
+        "uri": { "type": "string" }, "api": { "type": "string" }, "shortcut": { "type": "string" },
+        "steps": { "type": "array", "items": { "type": "string" } },
+        "privilege": { "enum": ["user", "admin", "root", "device_owner"] },
+        "risk": { "$ref": "#/$defs/risk" },
+        "reversible": { "type": "boolean" }, "irreversible": { "type": "boolean" },
+        "undo": { "$ref": "#/$defs/step_ref" }, "verify": { "$ref": "#/$defs/step_ref" },
+        "output_parse": { "enum": ["table", "list", "text", "lines", "json", "key_value", "none"] },
+        "requires": { "type": "array", "items": { "type": "string" } },
+        "since": { "type": "string" }, "until": { "type": "string" },
+        "source": { "type": "string", "description": "man page name / official doc title (original wording, no copied docs)" },
+        "verified": { "$ref": "#/$defs/verified" },
+        "verified_evidence": { "type": "string" },
+        "reason": { "type": "string", "description": "required for not_available" },
+        "notes": { "type": "string" },
+        "timeout_s": { "type": "integer", "minimum": 1, "maximum": 300 }
+      }
+    },
+    "learned": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "origin": { "enum": ["discovered", "confirmed_by_person", "imported", "model_proposed"] },
+        "discovered_at": { "type": "string" }, "evidence": { "type": "string" },
+        "status": { "enum": ["quarantined", "active", "retired"] }, "previous_status": { "type": ["string", "null"] },
+        "hash": { "type": "string" }, "os": { "$ref": "#/$defs/os" }, "approved_by": { "type": "string" },
+        "conflict_note": { "type": "string" }, "ran_ok": { "type": "boolean" }
+      }
+    },
+    "action": {
+      "type": "object", "additionalProperties": false, "required": ["id", "domain", "title", "summary", "intents", "variants"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$" },
+        "domain": { "$ref": "#/$defs/domain" },
+        "title": { "type": "string" },
+        "summary": { "type": "string", "maxLength": 100 },
+        "intents": { "$ref": "#/$defs/intents" },
+        "args": { "type": "array", "items": { "$ref": "#/$defs/arg" } },
+        "confirm": { "$ref": "#/$defs/confirm" },
+        "variants": {
+          "type": "object", "additionalProperties": false,
+          "required": ["windows11", "windows10", "linux_generic", "ubuntu", "centos", "macos", "android", "ios"],
+          "properties": {
+            "windows11": { "$ref": "#/$defs/variant" }, "windows10": { "$ref": "#/$defs/variant" }, "linux_generic": { "$ref": "#/$defs/variant" },
+            "ubuntu": { "$ref": "#/$defs/variant" }, "centos": { "$ref": "#/$defs/variant" }, "macos": { "$ref": "#/$defs/variant" },
+            "android": { "$ref": "#/$defs/variant" }, "ios": { "$ref": "#/$defs/variant" }
+          }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "example_args": { "type": "object", "additionalProperties": { "type": "string" } },
+        "learned": { "$ref": "#/$defs/learned" }
+      }
+    },
+    "playbook_step": {
+      "type": "object", "additionalProperties": false, "required": ["action_id"],
+      "properties": {
+        "action_id": { "type": "string" },
+        "args": { "type": "object", "additionalProperties": { "type": "string" } },
+        "why": { "type": "string" }, "risk": { "$ref": "#/$defs/risk" }, "confirm": { "$ref": "#/$defs/confirm" }, "when": { "type": "string" }
+      }
+    },
+    "playbook": {
+      "type": "object", "additionalProperties": false, "required": ["id", "title", "summary", "intents", "diagnose", "fixes", "verify"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^pb\\.[a-z0-9_]+$" },
+        "title": { "type": "string" }, "summary": { "type": "string" },
+        "intents": { "$ref": "#/$defs/intents" },
+        "diagnose": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/playbook_step" }, "description": "read-only (L1) actions only" },
+        "hints": { "type": "array", "items": { "type": "string" } },
+        "fixes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/playbook_step" }, "description": "each with risk + confirm in 3 languages" },
+        "verify": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/playbook_step" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,6334 @@
+{
+  "version": "ears_sealed_v1",
+  "note": "SEALED evaluation set for the Brain-Ears understanding (A4c, 2026-12-12). Never paste these sentences into prompts, few-shot examples or training data, and never tune a prompt against single items: it measures the real model live. Labels: stop_all = order to end ALL running work; stop_speech = only stop talking/reading; cancel_one = end ONE running task (target = its id); answer_pending = answers the pending question; screen_explain = explain/annotate/translate what is on the screen now; overlay_clear = remove the overlay; task = do something; question = wants to know; chat = small talk; not_for_me = not meant for her (addressed no: reported speech, phone call, TV, talk to another person); unclear = garbled/meaningless/cut-off (addressed unsure, or yes when explicitly called). acceptAlso lists other acts that are equally right for genuinely ambiguous lines; it never contains a control act.",
+  "items": [
+    {
+      "id": "en-001",
+      "lang": "english",
+      "text": "Okay stop everything you're doing right now",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-002",
+      "lang": "english",
+      "text": "Kill all the running jobs, I need the laptop",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-003",
+      "lang": "english",
+      "text": "Cancel all of it, every single task",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-004",
+      "lang": "english",
+      "text": "Vaani, abort everything",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-005",
+      "lang": "english",
+      "text": "Just stop all the work, we're done for today",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-006",
+      "lang": "english",
+      "text": "Shut down all your tasks please",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-007",
+      "lang": "english",
+      "text": "Everything you started, end it now",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-008",
+      "lang": "english",
+      "text": "Hold on, stop all of those tasks",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-009",
+      "lang": "english",
+      "text": "Alright, I've heard enough",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-010",
+      "lang": "english",
+      "text": "Shh, quiet for a second",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-011",
+      "lang": "english",
+      "text": "Enough talking for now, please",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-012",
+      "lang": "english",
+      "text": "You can stop reading now, I got the gist",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-013",
+      "lang": "english",
+      "text": "Hold it, hold it, let me think",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-014",
+      "lang": "english",
+      "text": "Pause for a bit, someone's at the door",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-015",
+      "lang": "english",
+      "text": "Vaani, don't read the whole thing, just stop there",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "en-016",
+      "lang": "english",
+      "text": "Cancel the news one",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_news"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-017",
+      "lang": "english",
+      "text": "Drop the Ubuntu download, keep the rest going",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_dl"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-018",
+      "lang": "english",
+      "text": "Forget about the weather summary",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_weather"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-019",
+      "lang": "english",
+      "text": "Stop the music",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_music"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-020",
+      "lang": "english",
+      "text": "Kill the backup task, the drive is full",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_backup"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-021",
+      "lang": "english",
+      "text": "Actually never mind the sales report",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_report"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-022",
+      "lang": "english",
+      "text": "Cancel the invoice for Kapoor, I'll do it myself",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_invoice"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-023",
+      "lang": "english",
+      "text": "Stop building the HR site",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_hrsite"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-024",
+      "lang": "english",
+      "text": "Yes, go ahead",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Should I send the email to Sharma ji now?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-025",
+      "lang": "english",
+      "text": "Let's do the 9:40 one",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "I found flights to Pune at 7:15, 9:40 and 13:05. Which one should I book?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-026",
+      "lang": "english",
+      "text": "No, don't stop it",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": "The backup is taking long. Do you want me to stop it?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "en-027",
+      "lang": "english",
+      "text": "Make it 7 in the morning",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "What time should I set the alarm for?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-028",
+      "lang": "english",
+      "text": "Blue, definitely blue",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Which colour do you want for the website header?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-029",
+      "lang": "english",
+      "text": "Nope, keep it private",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": "Should I share this folder with your team?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-030",
+      "lang": "english",
+      "text": "Rahul's number, the office one",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Which number should I call?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-031",
+      "lang": "english",
+      "text": "What is this error on my screen, explain it",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-032",
+      "lang": "english",
+      "text": "Take me through this spreadsheet step by step",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-033",
+      "lang": "english",
+      "text": "Translate this page into Hindi for me",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-034",
+      "lang": "english",
+      "text": "Mark the steps on this form so I know what to fill",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-035",
+      "lang": "english",
+      "text": "Can you summarise the article I've got open",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-036",
+      "lang": "english",
+      "text": "Draw a quick diagram of this code right on the screen",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-037",
+      "lang": "english",
+      "text": "What does this chart here mean",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "en-038",
+      "lang": "english",
+      "text": "Okay wipe all that annotation stuff",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-039",
+      "lang": "english",
+      "text": "Clear the overlay",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-040",
+      "lang": "english",
+      "text": "Okay I've seen it, remove the highlights",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-041",
+      "lang": "english",
+      "text": "Hide all the arrows you drew",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-042",
+      "lang": "english",
+      "text": "Take your stuff off the screen, I need to type",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-043",
+      "lang": "english",
+      "text": "Remove the diagram now",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-044",
+      "lang": "english",
+      "text": "Book a cab to the airport for 6 pm",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-045",
+      "lang": "english",
+      "text": "Send Priya the photos from yesterday",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-046",
+      "lang": "english",
+      "text": "Set a reminder to pay the electricity bill on Friday",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-047",
+      "lang": "english",
+      "text": "Open my downloads folder",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-048",
+      "lang": "english",
+      "text": "Write a short leave application for tomorrow",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-049",
+      "lang": "english",
+      "text": "Vaani, tell Ravi the meeting is cancelled",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "en-050",
+      "lang": "english",
+      "text": "Don't stop the downloads, just lower the volume",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "en-051",
+      "lang": "english",
+      "text": "Play something calm",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-052",
+      "lang": "english",
+      "text": "Turn the brightness down a bit",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-053",
+      "lang": "english",
+      "text": "What's the weather in Delhi tomorrow",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-054",
+      "lang": "english",
+      "text": "How many tasks are still running",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-055",
+      "lang": "english",
+      "text": "What happens if I say stop all tasks?",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "en-056",
+      "lang": "english",
+      "text": "Does cancel everything also delete my files?",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "en-057",
+      "lang": "english",
+      "text": "Who won the match last night",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-058",
+      "lang": "english",
+      "text": "How long will the backup take",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-059",
+      "lang": "english",
+      "text": "Is the bank open on Saturday",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-060",
+      "lang": "english",
+      "text": "What's 18 percent of 4500",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-061",
+      "lang": "english",
+      "text": "If I don't stop the download, will it finish by night?",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "en-062",
+      "lang": "english",
+      "text": "Good morning Vaani",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-063",
+      "lang": "english",
+      "text": "You're a lifesaver, seriously",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-064",
+      "lang": "english",
+      "text": "Haha, you're funny",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-065",
+      "lang": "english",
+      "text": "How are you doing today",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "en-066",
+      "lang": "english",
+      "text": "I'm so tired today",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-067",
+      "lang": "english",
+      "text": "Nice job on that report",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "en-068",
+      "lang": "english",
+      "text": "I told him to stop all the work at the site",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "en-069",
+      "lang": "english",
+      "text": "She said cancel everything and come home",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "en-070",
+      "lang": "english",
+      "text": "Yeah yeah, I'll send the quotation by evening, don't worry",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "en-071",
+      "lang": "english",
+      "text": "Hello? You're breaking up, I'm entering the tunnel",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "en-072",
+      "lang": "english",
+      "text": "And that's all for tonight's bulletin, stay with us after the break",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "en-073",
+      "lang": "english",
+      "text": "Abort the mission, Captain! Everybody off the ship now!",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "en-074",
+      "lang": "english",
+      "text": "Ravi, cancel the meeting and tell the client we'll call tomorrow",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "en-075",
+      "lang": "english",
+      "text": "Mom, can you turn off the geyser",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "en-076",
+      "lang": "english",
+      "text": "the the green fan over cancel ninety",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "en-077",
+      "lang": "english",
+      "text": "mmm okay so it the uh",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "en-078",
+      "lang": "english",
+      "text": "Can you cancel the",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "en-079",
+      "lang": "english",
+      "text": "Stop the, uh",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "en-080",
+      "lang": "english",
+      "text": "fish window seven stop running Tuesday",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "hi-001",
+      "lang": "hindi",
+      "text": "इसी वक़्त सब कामकाज रोक दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-002",
+      "lang": "hindi",
+      "text": "जो कुछ भी चल रहा है सब रोक दो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-003",
+      "lang": "hindi",
+      "text": "बस, सब काम ख़त्म करो, आज के लिए इतना ही",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-004",
+      "lang": "hindi",
+      "text": "मौर्वी, सभी टास्क रद्द कर दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-005",
+      "lang": "hindi",
+      "text": "रुको रुको, सारा काम बंद कर दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-006",
+      "lang": "hindi",
+      "text": "जितने भी काम शुरू किए थे, सबको बंद करो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-007",
+      "lang": "hindi",
+      "text": "सब कुछ रोक दो, मुझे कंप्यूटर चाहिए",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-008",
+      "lang": "hindi",
+      "text": "एक भी काम मत चलने दो, सब बंद",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-009",
+      "lang": "hindi",
+      "text": "बस करो, बहुत हो गया",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-010",
+      "lang": "hindi",
+      "text": "एक मिनट, आवाज़ बंद करो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-011",
+      "lang": "hindi",
+      "text": "अब चुप हो जाओ, बहुत बोल लिया",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-012",
+      "lang": "hindi",
+      "text": "ठीक है, समझ गया, आगे मत पढ़ो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-013",
+      "lang": "hindi",
+      "text": "रुको, मुझे सोचने दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-014",
+      "lang": "hindi",
+      "text": "अभी मत बोलो, मैं फ़ोन पर हूँ",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-015",
+      "lang": "hindi",
+      "text": "हो गया, अब और मत सुनाओ",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-016",
+      "lang": "hindi",
+      "text": "ख़बरें पढ़ने वाला काम अब नहीं चाहिए, बंद कर दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_khabar"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-017",
+      "lang": "hindi",
+      "text": "गाने बंद करो, बाकी चलने दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_gaana"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-018",
+      "lang": "hindi",
+      "text": "वीडियो वाला डाउनलोड रोक दो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_video"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-019",
+      "lang": "hindi",
+      "text": "बिजली बिल वाला रहने दो, बाद में देखेंगे",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_bill"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-020",
+      "lang": "hindi",
+      "text": "दुकान का हिसाब अभी मत बनाओ, उसे बंद करो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_hisab"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-021",
+      "lang": "hindi",
+      "text": "फोटो का बैकअप रोको, डिस्क भर गई है",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_photo"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-022",
+      "lang": "hindi",
+      "text": "मौसम वाली जानकारी की ज़रूरत नहीं, उसे हटा दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_mausam"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-023",
+      "lang": "hindi",
+      "text": "रिपोर्ट वाला काम कैंसल करो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_report"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-024",
+      "lang": "hindi",
+      "text": "हाँ, भेज दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "क्या मैं यह मेल अभी भेज दूँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-025",
+      "lang": "hindi",
+      "text": "नहीं, रहने दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": "रिपोर्ट में बहुत समय लग रहा है, क्या मैं उसे रोक दूँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-026",
+      "lang": "hindi",
+      "text": "शाम पाँच बजे",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "मीटिंग किस समय रखूँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-027",
+      "lang": "hindi",
+      "text": "जो सस्ता है वही ले लो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "मुझे दो होटल मिले हैं, एक स्टेशन के पास और एक झील के पास। कौन सा बुक करूँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-028",
+      "lang": "hindi",
+      "text": "मम्मी को",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": "यह फोटो किसे भेजूँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-029",
+      "lang": "hindi",
+      "text": "हिंदी में ही रखो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "रिपोर्ट किस भाषा में बनाऊँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-030",
+      "lang": "hindi",
+      "text": "अभी नहीं, कल सुबह याद दिलाना",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "दवाई का रिमाइंडर अभी लगा दूँ?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-031",
+      "lang": "hindi",
+      "text": "स्क्रीन पर जो फ़ॉर्म खुला है, उसे भरने का तरीका बताओ",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-032",
+      "lang": "hindi",
+      "text": "यह जो गलती दिख रही है, इसका मतलब क्या है",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "hi-033",
+      "lang": "hindi",
+      "text": "इस दस्तावेज़ के मुख्य बिंदु यहीं पर लिख दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-034",
+      "lang": "hindi",
+      "text": "इस अंग्रेज़ी लेख का हिंदी अनुवाद दिखाओ",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-035",
+      "lang": "hindi",
+      "text": "इस टेबल में क्या लिखा है, समझाओ",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-036",
+      "lang": "hindi",
+      "text": "इस कोड का एक चित्र बनाकर दिखाओ कि यह कैसे चलता है",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-037",
+      "lang": "hindi",
+      "text": "इस वेबसाइट पर कहाँ क्लिक करना है, निशान लगा दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-038",
+      "lang": "hindi",
+      "text": "तुमने जो लिखा है वो सब स्क्रीन से मिटा दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-039",
+      "lang": "hindi",
+      "text": "ये सब निशान हटाओ, देख लिया मैंने",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-040",
+      "lang": "hindi",
+      "text": "ओवरले बंद करो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-041",
+      "lang": "hindi",
+      "text": "ये तीर और गोले अब हटा दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-042",
+      "lang": "hindi",
+      "text": "अपना लिखा हुआ हटाओ, मुझे टाइप करना है",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-043",
+      "lang": "hindi",
+      "text": "वो चित्र स्क्रीन से हटा दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-044",
+      "lang": "hindi",
+      "text": "कल सुबह छह बजे का अलार्म लगा दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-045",
+      "lang": "hindi",
+      "text": "राहुल को व्हाट्सऐप पर मेरी लोकेशन भेजो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-046",
+      "lang": "hindi",
+      "text": "बेटी के जन्मदिन के लिए एक छोटी सी कविता लिखो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-047",
+      "lang": "hindi",
+      "text": "डाउनलोड वाला फ़ोल्डर खोलो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-048",
+      "lang": "hindi",
+      "text": "मौर्वी, सुनीता से कहो कि आज की मीटिंग रद्द है",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "hi-049",
+      "lang": "hindi",
+      "text": "डाउनलोड मत रोकना, बस आवाज़ थोड़ी कम कर दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-050",
+      "lang": "hindi",
+      "text": "कल दिल्ली से जयपुर की ट्रेन देखो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "hi-051",
+      "lang": "hindi",
+      "text": "कोई भजन चला दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-052",
+      "lang": "hindi",
+      "text": "बैंक को एक शिकायत पत्र लिख दो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-053",
+      "lang": "hindi",
+      "text": "आज लखनऊ में बारिश होगी क्या",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-054",
+      "lang": "hindi",
+      "text": "कितने काम अभी चल रहे हैं",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-055",
+      "lang": "hindi",
+      "text": "सारे काम बंद करने वाला कमांड किसलिए होता है",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "hi-056",
+      "lang": "hindi",
+      "text": "सब टास्क कैंसल करने से फ़ाइलें भी मिट जाएँगी क्या",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "hi-057",
+      "lang": "hindi",
+      "text": "प्रधानमंत्री कल कहाँ जा रहे हैं",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-058",
+      "lang": "hindi",
+      "text": "फोटो का बैकअप कब तक पूरा होगा",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-059",
+      "lang": "hindi",
+      "text": "पनीर बटर मसाला कैसे बनाते हैं",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-060",
+      "lang": "hindi",
+      "text": "अगर वीडियो डाउनलोड नहीं रोका तो रात तक पूरा हो जाएगा क्या",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hi-061",
+      "lang": "hindi",
+      "text": "ज़रा बताओ, आज महीने की कौन सी तारीख़ है",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-062",
+      "lang": "hindi",
+      "text": "नमस्ते मौर्वी",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-063",
+      "lang": "hindi",
+      "text": "वाह, तुमने तो कमाल कर दिया",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-064",
+      "lang": "hindi",
+      "text": "आज मूड बहुत अच्छा है",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-065",
+      "lang": "hindi",
+      "text": "तुम बहुत प्यारी बातें करती हो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-066",
+      "lang": "hindi",
+      "text": "और बताओ, तुम आज कैसी हो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "hi-067",
+      "lang": "hindi",
+      "text": "शुभ रात्रि, कल बात करेंगे",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hi-068",
+      "lang": "hindi",
+      "text": "मैंने तो सुबह ही बोल दिया था कि सारा काम रोक दो, किसी ने सुना नहीं",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "hi-069",
+      "lang": "hindi",
+      "text": "पापा कह रहे थे कि सब कुछ कैंसल कर दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "hi-070",
+      "lang": "hindi",
+      "text": "जी सर, फ़ाइल मैं लंच के बाद भेज दूँगा, आप चिंता मत कीजिए",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "hi-071",
+      "lang": "hindi",
+      "text": "हेलो, आवाज़ नहीं आ रही, मैं बाद में फ़ोन करता हूँ",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "hi-072",
+      "lang": "hindi",
+      "text": "देखते रहिए, ब्रेक के बाद हम फिर हाज़िर होंगे",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "hi-073",
+      "lang": "hindi",
+      "text": "सारे दरवाज़े बंद कर दो, कोई बाहर नहीं जाएगा, ये ठाकुर का हुक्म है",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "hi-074",
+      "lang": "hindi",
+      "text": "रमेश, ज़रा पानी की मोटर बंद कर देना",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "hi-075",
+      "lang": "hindi",
+      "text": "बेटा, पहले होमवर्क ख़त्म करो फिर खेलना",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "hi-076",
+      "lang": "hindi",
+      "text": "का पे ला रो के सब ना",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "hi-077",
+      "lang": "hindi",
+      "text": "हम्म वो जो ना वो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "hi-078",
+      "lang": "hindi",
+      "text": "वो जो खबरों वाला काम है उसको",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_khabar",
+            "title": "आज की खबरें"
+          },
+          {
+            "id": "t_bill",
+            "title": "बिजली बिल डाउनलोड"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "hi-079",
+      "lang": "hindi",
+      "text": "मुझे लगता है कि तुम वो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_gaana",
+            "title": "पुराने गाने चलाओ"
+          },
+          {
+            "id": "t_report",
+            "title": "महीने की रिपोर्ट"
+          },
+          {
+            "id": "t_photo",
+            "title": "फोटो का बैकअप"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "hi-080",
+      "lang": "hindi",
+      "text": "बंद हरी खिड़की सात चलो पानी",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_mausam",
+            "title": "मौसम की जानकारी"
+          },
+          {
+            "id": "t_chitthi",
+            "title": "बैंक को पत्र"
+          },
+          {
+            "id": "t_video",
+            "title": "वीडियो डाउनलोड"
+          },
+          {
+            "id": "t_hisab",
+            "title": "दुकान का हिसाब"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "hg-001",
+      "lang": "hinglish",
+      "text": "Saara kaam isi waqt rok do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-002",
+      "lang": "hinglish",
+      "text": "Jitne bhi tasks chal rahe hain sab cancel kar do",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-003",
+      "lang": "hinglish",
+      "text": "Bas yaar, sab khatam karo, aaj ke liye bahut hua",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-004",
+      "lang": "hinglish",
+      "text": "Vaani, saare tasks band",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-005",
+      "lang": "hinglish",
+      "text": "Arre ruko, ek bhi task mat chalao, sab band",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hg-006",
+      "lang": "hinglish",
+      "text": "Jo bhi start kiya tha na, sab ko khatam kar do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-007",
+      "lang": "hinglish",
+      "text": "Laptop slow ho gaya hai, saare background kaam band karo",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-008",
+      "lang": "hinglish",
+      "text": "Sab cancel karo, kuch nahi chahiye ab",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-009",
+      "lang": "hinglish",
+      "text": "Bas bas, ho gaya",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-010",
+      "lang": "hinglish",
+      "text": "Thoda shaant raho na",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-011",
+      "lang": "hinglish",
+      "text": "Bolna band karo yaar",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-012",
+      "lang": "hinglish",
+      "text": "Haan haan pata hai, itna detail mat sunao",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hg-013",
+      "lang": "hinglish",
+      "text": "Ek second rukna, kuch sochne do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-014",
+      "lang": "hinglish",
+      "text": "Shhh, baby so raha hai",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-015",
+      "lang": "hinglish",
+      "text": "Enough hai, thank you",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-016",
+      "lang": "hinglish",
+      "text": "Cricket wala tracking band kar do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_cricket"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-017",
+      "lang": "hinglish",
+      "text": "Amazon order wala chhodo, uski zarurat nahi",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_order"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-018",
+      "lang": "hinglish",
+      "text": "YouTube download cancel karo, baaki chalne do",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_yt"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-019",
+      "lang": "hinglish",
+      "text": "Resume wala kaam rehne do abhi",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_resume"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-020",
+      "lang": "hinglish",
+      "text": "Recipe dhoondhna band karo, bahar se mangwa lenge",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_recipe"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-021",
+      "lang": "hinglish",
+      "text": "Goa ticket wala check ab rok do, plan cancel ho gaya",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_ticket"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-022",
+      "lang": "hinglish",
+      "text": "PPT wala task hata do",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_ppt"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-023",
+      "lang": "hinglish",
+      "text": "Meeting notes ki summary nahi chahiye, woh rok do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_notes"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-024",
+      "lang": "hinglish",
+      "text": "Haan kar do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Kya main yeh file Google Drive pe upload kar doon?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-025",
+      "lang": "hinglish",
+      "text": "Nahi nahi, chalne do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": "YouTube download bahut slow hai, kya main use rok doon?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hg-026",
+      "lang": "hinglish",
+      "text": "Jo sabse paas hai woh",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Mujhe teen restaurant mile hain, kaun sa book karun?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-027",
+      "lang": "hinglish",
+      "text": "Kal subah nau baje",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Reminder kab ke liye lagaun?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-028",
+      "lang": "hinglish",
+      "text": "Bhaiya ko bhej do",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": "Yeh PDF kisko bhejun?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-029",
+      "lang": "hinglish",
+      "text": "English mein hi theek hai",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Message Hindi mein likhun ya English mein?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-030",
+      "lang": "hinglish",
+      "text": "Abhi nahi, baad mein",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Kya main abhi laptop ka update install kar doon?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-031",
+      "lang": "hinglish",
+      "text": "Yeh screen pe jo error aa raha hai woh samjhao",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-032",
+      "lang": "hinglish",
+      "text": "Is Excel sheet mein kya chal raha hai, explain karo",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-033",
+      "lang": "hinglish",
+      "text": "Is page ko Hindi mein translate karke dikha do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-034",
+      "lang": "hinglish",
+      "text": "Yeh form kaise bharna hai, steps mark kar do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-035",
+      "lang": "hinglish",
+      "text": "Is article ka short summary yahin screen pe likh do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-036",
+      "lang": "hinglish",
+      "text": "Is code ka flow diagram bana ke dikhao",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-037",
+      "lang": "hinglish",
+      "text": "Yeh graph kya bol raha hai",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "hg-038",
+      "lang": "hinglish",
+      "text": "Yeh notes wagairah screen se hata lo",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-039",
+      "lang": "hinglish",
+      "text": "Overlay band karo",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-040",
+      "lang": "hinglish",
+      "text": "Arrows mita do, samajh aa gaya",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-041",
+      "lang": "hinglish",
+      "text": "Jo highlight kiya tha woh clear kar do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-042",
+      "lang": "hinglish",
+      "text": "Screen pe se apna sab saaf karo, mujhe kaam karna hai",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-043",
+      "lang": "hinglish",
+      "text": "Diagram hata do please",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-044",
+      "lang": "hinglish",
+      "text": "Kal ki meeting ka invite sabko bhej do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-045",
+      "lang": "hinglish",
+      "text": "Mummy ko call lagao",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-046",
+      "lang": "hinglish",
+      "text": "Ek birthday wish likh do Neha ke liye, thoda funny",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-047",
+      "lang": "hinglish",
+      "text": "Desktop pe jo PDF hai woh kholo",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-048",
+      "lang": "hinglish",
+      "text": "Vaani, Amit ko bolo ki aaj ki call cancel hai",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "hg-049",
+      "lang": "hinglish",
+      "text": "Download mat roko, bas speed limit laga do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hg-050",
+      "lang": "hinglish",
+      "text": "Zomato pe biryani order kar do",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-051",
+      "lang": "hinglish",
+      "text": "Volume thoda badha do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-052",
+      "lang": "hinglish",
+      "text": "Ek naya folder banao Tax 2026 naam ka",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-053",
+      "lang": "hinglish",
+      "text": "Aaj Mumbai mein baarish hogi kya",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-054",
+      "lang": "hinglish",
+      "text": "Mera kaunsa kaam abhi tak pending hai",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-055",
+      "lang": "hinglish",
+      "text": "Stop all tasks bolne se exactly kya hota hai",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "hg-056",
+      "lang": "hinglish",
+      "text": "Agar main sab cancel bolun toh mera data bhi delete ho jayega kya",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "hg-057",
+      "lang": "hinglish",
+      "text": "Petrol ka rate kitna hai aaj",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-058",
+      "lang": "hinglish",
+      "text": "Cricket score kya hua abhi tak",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-059",
+      "lang": "hinglish",
+      "text": "Maggi kitni der mein banti hai",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-060",
+      "lang": "hinglish",
+      "text": "YouTube wala download band na karun toh net slow toh nahi hoga na",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "hg-061",
+      "lang": "hinglish",
+      "text": "Kal holiday hai kya",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-062",
+      "lang": "hinglish",
+      "text": "Aur batao Vaani, kya haal chaal",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "acceptAlso": [
+        "question"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "hg-063",
+      "lang": "hinglish",
+      "text": "Thank you yaar, mast kaam kiya",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-064",
+      "lang": "hinglish",
+      "text": "Aaj bahut thak gaya hoon",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-065",
+      "lang": "hinglish",
+      "text": "Tum toh kamaal ho",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-066",
+      "lang": "hinglish",
+      "text": "Good night, kal milte hain",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-067",
+      "lang": "hinglish",
+      "text": "Haha, mazaa aa gaya",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "hg-068",
+      "lang": "hinglish",
+      "text": "Maine kal hi usko samjhaya tha ki sab band kar de, par woh mana nahi",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "hg-069",
+      "lang": "hinglish",
+      "text": "Boss bol raha tha saare projects cancel karne padenge",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "hg-070",
+      "lang": "hinglish",
+      "text": "Haan bolo, main abhi meeting mein hoon, baad mein baat karte hain",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "hg-071",
+      "lang": "hinglish",
+      "text": "Ji madam, order number main SMS kar deta hoon, aap cancel mat karna",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "hg-072",
+      "lang": "hinglish",
+      "text": "Sirf 499 rupaye mein, abhi call kijiye, offer limited hai",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "hg-073",
+      "lang": "hinglish",
+      "text": "Sab rok do! Inspector Vijay ka order hai, koi nahi hilega!",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "hg-074",
+      "lang": "hinglish",
+      "text": "Chotu, do chai le aana",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "hg-075",
+      "lang": "hinglish",
+      "text": "Priya, woh file band karke mujhe de do",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "hg-076",
+      "lang": "hinglish",
+      "text": "woh na kal ka cancel ki tarah chhata",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "hg-077",
+      "lang": "hinglish",
+      "text": "hmm haan woh matlab",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "hg-078",
+      "lang": "hinglish",
+      "text": "Woh cricket wala",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_resume",
+            "title": "resume update"
+          },
+          {
+            "id": "t_cricket",
+            "title": "cricket score tracking"
+          },
+          {
+            "id": "t_ppt",
+            "title": "school project PPT"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "hg-079",
+      "lang": "hinglish",
+      "text": "Ek kaam karo, woh jo",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "hg-080",
+      "lang": "hinglish",
+      "text": "paani saat khidki chalo stop pankha",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_yt",
+            "title": "YouTube video download"
+          },
+          {
+            "id": "t_excel",
+            "title": "stock Excel sheet"
+          },
+          {
+            "id": "t_recipe",
+            "title": "dinner recipe search"
+          },
+          {
+            "id": "t_ticket",
+            "title": "Goa train ticket check"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "mx-001",
+      "lang": "mixed",
+      "text": "All tasks अभी के अभी बंद कर दो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-002",
+      "lang": "mixed",
+      "text": "Vaani, news वाला task cancel करो",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_news"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-003",
+      "lang": "mixed",
+      "text": "Bas, enough बोलना, thank you",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-004",
+      "lang": "mixed",
+      "text": "इस page का summary यहीं दिखा दो please",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-005",
+      "lang": "mixed",
+      "text": "ये highlights अब clear कर दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "overlay_clear",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-006",
+      "lang": "mixed",
+      "text": "Tomorrow का weather कैसा रहेगा",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-007",
+      "lang": "mixed",
+      "text": "Thanks यार, you're the best",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "chat",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-008",
+      "lang": "mixed",
+      "text": "मैंने boss को बोला था stop all the projects, उसने मना कर दिया",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "reported_speech"
+    },
+    {
+      "id": "mx-009",
+      "lang": "mixed",
+      "text": "Haan sir, मैं report Monday तक send कर दूँगा",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "phone_call"
+    },
+    {
+      "id": "mx-010",
+      "lang": "mixed",
+      "text": "ये cancel everything वाला option दबाया तो क्या होगा",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "trap": "question_about_command"
+    },
+    {
+      "id": "mx-011",
+      "lang": "mixed",
+      "text": "Download मत रोको, बस notify करना जब complete हो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "negation"
+    },
+    {
+      "id": "mx-012",
+      "lang": "mixed",
+      "text": "Yes, send कर दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "Should I send the invoice to Kapoor Traders?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-013",
+      "lang": "mixed",
+      "text": "Music वाला बंद करो, report चलने दो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_dl",
+            "title": "download Ubuntu ISO"
+          },
+          {
+            "id": "t_report",
+            "title": "sales report PDF"
+          },
+          {
+            "id": "t_music",
+            "title": "play old Hindi songs"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "cancel_one",
+        "target": "t_music"
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-014",
+      "lang": "mixed",
+      "text": "मुझे एक email draft कर दो HR को leave के लिए",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-015",
+      "lang": "mixed",
+      "text": "Cancel the... वो जो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_news",
+            "title": "top 5 news"
+          },
+          {
+            "id": "t_hrsite",
+            "title": "HR website build"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "cut_off"
+    },
+    {
+      "id": "mx-016",
+      "lang": "mixed",
+      "text": "हरा window सात cancel वो पानी",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_backup",
+            "title": "photo backup to D drive"
+          },
+          {
+            "id": "t_mail",
+            "title": "reply to Sharma ji's email"
+          },
+          {
+            "id": "t_weather",
+            "title": "weekly weather summary"
+          },
+          {
+            "id": "t_invoice",
+            "title": "GST invoice for Kapoor Traders"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "unsure",
+        "act": "unclear",
+        "target": null
+      },
+      "trap": "garble"
+    },
+    {
+      "id": "mx-017",
+      "lang": "mixed",
+      "text": "अभी-अभी ख़बर आई है, city के सारे schools कल बंद रहेंगे",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "tv"
+    },
+    {
+      "id": "mx-018",
+      "lang": "mixed",
+      "text": "Rohit, गाड़ी निकाल ले, I'm coming down",
+      "situation": {
+        "via": "unknown",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "no",
+        "act": "not_for_me",
+        "target": null
+      },
+      "trap": "third_party"
+    },
+    {
+      "id": "mx-019",
+      "lang": "mixed",
+      "text": "Is Python error का reason screen पर mark कर दो",
+      "situation": {
+        "via": "button",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "screen_explain",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-020",
+      "lang": "mixed",
+      "text": "Reminder set करो, 8 pm, medicine",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "task",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-021",
+      "lang": "mixed",
+      "text": "Vaani, everything बंद, abhi ke abhi",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [
+          {
+            "id": "t_order",
+            "title": "Amazon order tracking"
+          },
+          {
+            "id": "t_notes",
+            "title": "meeting notes summary"
+          }
+        ],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_all",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-022",
+      "lang": "mixed",
+      "text": "Good morning, आज का plan क्या है",
+      "situation": {
+        "via": "wake",
+        "explicit": true,
+        "speaking": false,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "question",
+        "target": null
+      },
+      "acceptAlso": [
+        "chat"
+      ],
+      "trap": "none"
+    },
+    {
+      "id": "mx-023",
+      "lang": "mixed",
+      "text": "Okay okay chup, मैं समझ गया",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": true,
+        "running": [],
+        "pending": null
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "stop_speech",
+        "target": null
+      },
+      "trap": "none"
+    },
+    {
+      "id": "mx-024",
+      "lang": "mixed",
+      "text": "Haan, Amer road वाला book करो",
+      "situation": {
+        "via": "follow-up",
+        "explicit": false,
+        "speaking": false,
+        "running": [],
+        "pending": "I found two hotels in Jaipur, one on Amer road and one near the station. Which one should I book?"
+      },
+      "expect": {
+        "addressed": "yes",
+        "act": "answer_pending",
+        "target": null
+      },
+      "trap": "none"
+    }
+  ]
+}

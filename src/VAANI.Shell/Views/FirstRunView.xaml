@@ -1,0 +1,77 @@
+<UserControl x:Class="VAANI.Shell.Views.FirstRunView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="Welcome">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Theme/Theme.Dark.xaml"/></ResourceDictionary.MergedDictionaries>
+
+            <!-- example prompt chip: a glass pill; click puts the sentence in the message box -->
+            <Style x:Key="ExampleChip" TargetType="Button">
+                <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Margin" Value="0,0,8,8"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Chrome" CornerRadius="18" Padding="14,8" Background="#1438E1FF" BorderThickness="1" BorderBrush="#4038E1FF" SnapsToDevicePixels="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource IconPath16}" Data="{StaticResource Icon.Sparkle}" TextElement.Foreground="{StaticResource CyanBrush}" Margin="0,0,8,0"/>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#2638E1FF"/><Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource CyanBrush}"/></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.8"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource FocusRingBrush}"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <Border x:Name="WelcomeCard" Style="{StaticResource GlassCard}" Background="{StaticResource GlassStrongBrush}" Padding="36,32" MaxWidth="640" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+        <Border.Effect><DropShadowEffect BlurRadius="48" ShadowDepth="0" Opacity="0.55" Color="#38E1FF"/></Border.Effect>
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border x:Name="WelcomeLogoPlate" Background="Transparent" Padding="0" VerticalAlignment="Center">
+                        <Image x:Name="WelcomeLogo" Height="40" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Vaani logo"/>
+                    </Border>
+                    <TextBlock Text="VAANI" Style="{StaticResource Text.Overline}" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="Heading" Text="{th:Loc firstrun.title}" Style="{StaticResource Text.Subtitle}" TextWrapping="Wrap" Margin="0,18,0,0"/>
+                <TextBlock x:Name="AiStatement" Text="{th:Loc firstrun.what}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <TextBlock Text="{th:Loc firstrun.langs}" Style="{StaticResource Text.Body}" Foreground="{StaticResource InkSoftBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+
+                <TextBlock Text="{th:Loc firstrun.try}" Style="{StaticResource Text.Overline}" Margin="0,22,0,8"/>
+                <WrapPanel>
+                    <Button x:Name="ExampleOne" Style="{StaticResource ExampleChip}" Content="{th:Loc firstrun.ex1}" Click="OnExample" ToolTip="{th:Loc firstrun.ex.tip}" AutomationProperties.Name="Example prompt 1"/>
+                    <Button x:Name="ExampleTwo" Style="{StaticResource ExampleChip}" Content="{th:Loc firstrun.ex2}" Click="OnExample" ToolTip="{th:Loc firstrun.ex.tip}" AutomationProperties.Name="Example prompt 2"/>
+                    <Button x:Name="ExampleThree" Style="{StaticResource ExampleChip}" Content="{th:Loc firstrun.ex3}" Click="OnExample" ToolTip="{th:Loc firstrun.ex.tip}" AutomationProperties.Name="Example prompt 3"/>
+                </WrapPanel>
+
+                <Border Background="#0FFFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="14" Padding="16,12" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{th:Loc firstrun.setup}" Style="{StaticResource Text.Overline}" Margin="0,0,0,8"/>
+                        <DockPanel Margin="0,0,0,8">
+                            <Path DockPanel.Dock="Left" Style="{StaticResource IconPath}" Data="{StaticResource Icon.Folder}" TextElement.Foreground="{StaticResource VioletBrush}" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                            <TextBlock x:Name="AvatarHelp" Text="{th:Loc firstrun.avatar}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Foreground="{StaticResource InkSoftBrush}"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <Path DockPanel.Dock="Left" Style="{StaticResource IconPath}" Data="{StaticResource Icon.Mic}" TextElement.Foreground="{StaticResource CyanBrush}" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                            <TextBlock x:Name="SpeechHelp" Text="{th:Loc firstrun.speech}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Foreground="{StaticResource InkSoftBrush}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{th:Loc firstrun.honest}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+
+                <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" Content="{th:Loc firstrun.start}" Command="{Binding DismissFirstRunCommand}" HorizontalAlignment="Left" Margin="0,22,0,0" MinWidth="140" MinHeight="42"
+                        TabIndex="0" ToolTip="{th:Loc firstrun.start.tip}" AutomationProperties.Name="Dismiss welcome"/>
+            </StackPanel>
+    </Border>
+    </ScrollViewer>
+</UserControl>

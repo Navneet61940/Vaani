@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": "sys.os.version", "domain": "system", "title": "Operating system version", "summary": "which OS, version and build this device runs",
+      "intents": { "en": ["which windows version do i have", "os version"], "hi": ["कौन सा विंडोज़ वर्ज़न है", "ऑपरेटिंग सिस्टम का वर्ज़न बताओ"], "hinglish": ["kaun sa windows version hai", "os version batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_OperatingSystem", "|", "Select-Object", "Caption,Version,BuildNumber,OSArchitecture", "|", "Format-List", "|", "Out-String"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Win32_OperatingSystem class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: Caption / Version / BuildNumber lines" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["cat", "/etc/os-release"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "os-release(5)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["sw_vers"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "sw_vers(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "getprop", "ro.build.version.release"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell getprop", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "About", "iOS Version"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: About", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.uptime", "domain": "system", "title": "Time since the last start", "summary": "when the device was last started (uptime)",
+      "intents": { "en": ["how long has the computer been on", "last boot time"], "hi": ["कंप्यूटर कब से चालू है", "आखिरी बार कब शुरू हुआ"], "hinglish": ["computer kab se on hai", "last boot kab hua"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_OperatingSystem", "|", "Select-Object", "LastBootUpTime", "|", "Format-List", "|", "Out-String"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Win32_OperatingSystem class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: LastBootUpTime line" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["uptime"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "uptime(1) (procps)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "inherit": "linux_generic", "shell": "zsh", "source": "uptime(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "uptime"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell uptime (toybox)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS does not show the uptime to the owner", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.hostname", "domain": "system", "title": "Computer name", "summary": "the name of this device on the network",
+      "intents": { "en": ["what is my computer name", "hostname"], "hi": ["मेरे कंप्यूटर का नाम क्या है", "होस्टनेम बताओ"], "hinglish": ["mere computer ka naam kya hai", "hostname batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["hostname"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "hostname (Windows Commands reference)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: one line, the computer name" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["hostname"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "hostname(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["scutil", "--get", "ComputerName"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "scutil(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "settings", "get", "global", "device_name"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell settings", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "About", "Name"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: About", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "hw.cpu.info", "domain": "hardware", "title": "Processor details", "summary": "processor name, cores and current load",
+      "intents": { "en": ["which processor do i have", "cpu details"], "hi": ["कौन सा प्रोसेसर है", "सीपीयू की जानकारी दो"], "hinglish": ["kaun sa processor hai", "cpu details dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_Processor", "|", "Select-Object", "Name,NumberOfCores,NumberOfLogicalProcessors,LoadPercentage", "|", "Format-List", "|", "Out-String"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Win32_Processor class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: Name / NumberOfCores / LoadPercentage lines" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["lscpu"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "lscpu(1) (util-linux)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["sysctl", "-n", "machdep.cpu.brand_string", "hw.ncpu"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "sysctl(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "cat", "/proc/cpuinfo"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Linux /proc/cpuinfo via adb shell", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows no processor details; the model is in Settings > General > About", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "hw.memory.info", "domain": "hardware", "title": "Memory (RAM)", "summary": "total and free memory",
+      "intents": { "en": ["how much ram do i have", "free memory"], "hi": ["कितनी रैम है", "कितनी मेमोरी खाली है"], "hinglish": ["kitni ram hai", "kitni memory free hai"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_OperatingSystem", "|", "Select-Object", "TotalVisibleMemorySize,FreePhysicalMemory", "|", "Format-List", "|", "Out-String"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Win32_OperatingSystem class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: TotalVisibleMemorySize / FreePhysicalMemory (KB)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["free", "-h"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "free(1) (procps)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["vm_stat"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "vm_stat(1)", "verified": "REFERENCE_ONLY", "notes": "pages of 16 KB (Apple silicon) or 4 KB" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "cat", "/proc/meminfo"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Linux /proc/meminfo via adb shell", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows no memory figures to the owner", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "hw.gpu.info", "domain": "hardware", "title": "Graphics card", "summary": "graphics card name and driver version",
+      "intents": { "en": ["which graphics card do i have", "gpu driver version"], "hi": ["कौन सा ग्राफ़िक्स कार्ड है", "जीपीयू ड्राइवर वर्ज़न"], "hinglish": ["kaun sa graphics card hai", "gpu driver version batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_VideoController", "|", "Select-Object", "Name,DriverVersion,DriverDate", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Win32_VideoController class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, DriverVersion" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["lspci", "|", "grep", "-i", "-E", "vga|3d|display"], "privilege": "user", "risk": "L1", "output_parse": "lines", "requires": ["pciutils"], "source": "lspci(8)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["system_profiler", "SPDisplaysDataType"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "system_profiler(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "dumpsys", "SurfaceFlinger"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android dumpsys SurfaceFlinger", "verified": "REFERENCE_ONLY", "notes": "the GLES line names the GPU" },
+        "ios": { "method": "not_available", "reason": "iOS shows no GPU details", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "hw.drivers.list", "domain": "hardware", "title": "Installed drivers", "summary": "list the installed device drivers",
+      "intents": { "en": ["list installed drivers", "show drivers"], "hi": ["इंस्टॉल ड्राइवर दिखाओ", "ड्राइवर की सूची"], "hinglish": ["installed drivers dikhao", "drivers ki list"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["driverquery", "/FO", "TABLE"], "privilege": "user", "risk": "L1", "output_parse": "table", "timeout_s": 60, "source": "driverquery (Windows Commands reference)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Module Name, Display Name, Driver Type, Link Date" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["lsmod"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "lsmod(8) (kmod)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["kmutil", "showloaded"], "privilege": "user", "risk": "L1", "output_parse": "table", "since": "macOS 11", "source": "kmutil(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android drivers are part of the system image", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS drivers are part of the system", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "hw.devices.problem", "domain": "hardware", "title": "Devices with problems", "summary": "devices with a driver problem (yellow mark in Device Manager)",
+      "intents": { "en": ["devices with driver problems", "which device is not working"], "hi": ["कौन सा डिवाइस खराब है", "ड्राइवर की समस्या वाले डिवाइस"], "hinglish": ["kaun sa device kharab hai", "driver problem wale devices"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-PnpDevice", "-PresentOnly", "|", "Where-Object", "Status", "-in", "Error,Degraded,Unknown", "|", "Select-Object", "Class,FriendlyName,Status", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["PnpDevice module"], "source": "Get-PnpDevice (PnpDevice module help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: empty output = no device with a problem" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["journalctl", "-k", "-p", "err", "-b", "--no-pager"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "journalctl(1)", "verified": "REFERENCE_ONLY", "notes": "kernel (driver) errors since the last start; some systems need sudo" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "not_available", "reason": "macOS has no device problem list; System Information shows the devices", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android has no device problem list", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS has no device problem list", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.updates.installed", "domain": "system", "title": "Installed updates", "summary": "the most recent installed system updates",
+      "intents": { "en": ["installed updates", "update history"], "hi": ["इंस्टॉल अपडेट दिखाओ", "अपडेट का इतिहास"], "hinglish": ["installed updates dikhao", "update history dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-HotFix", "|", "Sort-Object", "InstalledOn", "-Descending", "|", "Select-Object", "-First", "15", "HotFixID,Description,InstalledOn", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-HotFix (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table HotFixID, InstalledOn" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "depends on the distribution's package manager (see ubuntu / centos)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "method": "cli", "shell": "bash", "argv": ["cat", "/var/log/apt/history.log"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "apt(8) history log", "verified": "REFERENCE_ONLY" },
+        "centos": { "method": "cli", "shell": "bash", "argv": ["dnf", "history"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "dnf(8)", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["softwareupdate", "--history"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "softwareupdate(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "getprop", "ro.build.version.security_patch"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell getprop", "verified": "REFERENCE_ONLY", "notes": "the security patch date" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "About", "iOS Version"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: About", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.updates.check", "domain": "system", "title": "Check for updates", "summary": "see which system updates are waiting",
+      "intents": { "en": ["check for updates", "are there pending updates"], "hi": ["अपडेट जाँचो", "कोई नया अपडेट है क्या"], "hinglish": ["updates check karo", "koi naya update hai kya"] },
+      "variants": {
+        "windows11": { "method": "uri", "shell": "none", "uri": "ms-settings:windowsupdate", "privilege": "user", "risk": "L1", "source": "Launch the Windows Settings app (ms-settings URI reference)", "verified": "REFERENCE_ONLY", "notes": "the page has the 'Check for updates' button" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "depends on the distribution's package manager (see ubuntu / centos)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "method": "cli", "shell": "bash", "argv": ["apt", "list", "--upgradable"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "apt(8)", "verified": "REFERENCE_ONLY", "notes": "uses the last 'apt update'" },
+        "centos": { "method": "cli", "shell": "bash", "argv": ["dnf", "check-update"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "dnf(8)", "verified": "REFERENCE_ONLY", "notes": "exit code 100 = updates are waiting" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["softwareupdate", "--list"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "softwareupdate(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["Settings", "System", "Software update"], "privilege": "user", "risk": "L1", "source": "Android Help: update Android", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "Software Update"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: update iOS", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.restore_points.list", "domain": "backup", "title": "Restore points / backups", "summary": "list system restore points (backups of system settings)",
+      "intents": { "en": ["list restore points", "system restore points"], "hi": ["रिस्टोर पॉइंट दिखाओ", "सिस्टम रिस्टोर की सूची"], "hinglish": ["restore points dikhao", "system restore list"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-ComputerRestorePoint", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"], "privilege": "admin", "risk": "L1", "output_parse": "table",
+          "source": "Get-ComputerRestorePoint (Windows PowerShell 5.1 Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "Get-Command on build 26300: present in Microsoft.PowerShell.Management (5.1)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "no built-in restore points; tools such as Timeshift are optional", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["tmutil", "listbackups"], "privilege": "root", "risk": "L1", "output_parse": "lines", "source": "tmutil(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["Settings", "System", "Backup"], "privilege": "user", "risk": "L1", "source": "Android Help: back up your phone", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "your name", "iCloud", "iCloud Backup"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: iCloud Backup", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.files.verify", "domain": "system", "title": "Check system files", "summary": "read-only check of the protected system files",
+      "intents": { "en": ["check system files", "verify windows files"], "hi": ["सिस्टम फाइलें जाँचो", "विंडोज़ की फाइलें सही हैं क्या"], "hinglish": ["system files check karo", "windows files sahi hain kya"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["sfc", "/verifyonly"], "privilege": "admin", "risk": "L1", "output_parse": "text", "timeout_s": 300, "source": "sfc (Windows Commands reference)", "verified": "HELP_CHECKED", "verified_evidence": "sfc /? on build 26300 lists /VERIFYONLY" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "depends on the package manager (see ubuntu / centos)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "method": "cli", "shell": "bash", "argv": ["dpkg", "--verify"], "privilege": "root", "risk": "L1", "output_parse": "lines", "timeout_s": 300, "source": "dpkg(1)", "verified": "REFERENCE_ONLY" },
+        "centos": { "method": "cli", "shell": "bash", "argv": ["rpm", "-Va"], "privilege": "root", "risk": "L1", "output_parse": "lines", "timeout_s": 300, "source": "rpm(8)", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["csrutil", "status"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "csrutil(8)", "verified": "REFERENCE_ONLY", "notes": "the system volume is sealed; this shows whether System Integrity Protection is on" },
+        "android": { "method": "not_available", "reason": "Android verifies its system image itself (verified boot)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS verifies its system itself", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "sys.image.repair", "domain": "system", "title": "Repair the Windows image", "summary": "repair Windows system files from Windows Update (DISM RestoreHealth)",
+      "intents": { "en": ["repair windows image", "dism restore health"], "hi": ["विंडोज़ की मरम्मत करो", "डिज़्म रिस्टोर हेल्थ चलाओ"], "hinglish": ["windows repair karo", "dism restore health chalao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["DISM", "/Online", "/Cleanup-Image", "/RestoreHealth"], "privilege": "admin", "risk": "L2", "irreversible": true, "verify": { "action_id": "sys.files.verify" }, "output_parse": "text", "timeout_s": 300,
+          "source": "DISM image management command-line options (Repair a Windows image)", "verified": "HELP_CHECKED", "verified_evidence": "DISM /? on build 26300 lists /Online" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "reinstall the damaged packages with the package manager instead", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "not_available", "reason": "macOS repairs by reinstalling from macOS Recovery", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android repairs by a system update or factory reset", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS repairs by an update or a restore from a computer", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "apps.installed.list", "domain": "apps", "title": "Installed apps", "summary": "list the installed programs and their versions",
+      "intents": { "en": ["list installed apps", "which programs are installed"], "hi": ["इंस्टॉल ऐप की सूची दिखाओ", "कौन से प्रोग्राम इंस्टॉल हैं"], "hinglish": ["installed apps ki list dikhao", "kaun se programs installed hain"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Package", "-ProviderName", "Programs", "-ErrorAction", "SilentlyContinue", "|", "Sort-Object", "Name", "|", "Select-Object", "Name,Version", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "250"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Package (PackageManagement module help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, Version", "notes": "Store apps: Get-AppxPackage" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "depends on the distribution's package manager (see ubuntu / centos)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "method": "cli", "shell": "bash", "argv": ["apt", "list", "--installed"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "apt(8)", "verified": "REFERENCE_ONLY" },
+        "centos": { "method": "cli", "shell": "bash", "argv": ["dnf", "list", "installed"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "dnf(8)", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["ls", "/Applications"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "ls(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "pm", "list", "packages", "-3"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "Android adb shell pm", "verified": "REFERENCE_ONLY", "notes": "-3 = apps the person installed" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "iPhone Storage"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: storage", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "logs.system.errors", "domain": "logs", "title": "Recent system errors", "summary": "the latest errors in the system log",
+      "intents": { "en": ["show system errors", "recent system error log"], "hi": ["सिस्टम की गड़बड़ियाँ दिखाओ", "सिस्टम एरर लॉग"], "hinglish": ["system errors dikhao", "system error log dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-WinEvent", "-FilterHashtable", "@{LogName='System';Level=1,2}", "-MaxEvents", "30", "-ErrorAction", "SilentlyContinue", "|", "Format-Table", "TimeCreated,Id,ProviderName,Message", "-AutoSize", "-Wrap", "|", "Out-String", "-Width", "250"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "timeout_s": 60, "source": "Get-WinEvent (Microsoft.PowerShell.Diagnostics help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table TimeCreated, Id, ProviderName, Message (empty when no errors)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["journalctl", "-p", "err", "-b", "--no-pager", "-n", "50"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "journalctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["log", "show", "--last", "1h", "--predicate", "messageType == error", "--style", "compact"], "privilege": "user", "risk": "L1", "output_parse": "lines", "timeout_s": 120, "source": "log(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "logcat", "-d", "*:E"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "Android logcat", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS logs need a Mac (Console app) or idevicesyslog from a computer", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "logs.app.errors", "domain": "logs", "title": "Recent app errors", "summary": "the latest errors that programs wrote to the log",
+      "intents": { "en": ["show application errors", "app error log"], "hi": ["ऐप की गड़बड़ियाँ दिखाओ", "एप्लिकेशन एरर लॉग"], "hinglish": ["app errors dikhao", "application error log dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-WinEvent", "-FilterHashtable", "@{LogName='Application';Level=1,2}", "-MaxEvents", "30", "-ErrorAction", "SilentlyContinue", "|", "Format-Table", "TimeCreated,Id,ProviderName,Message", "-AutoSize", "-Wrap", "|", "Out-String", "-Width", "250"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "timeout_s": 60, "source": "Get-WinEvent (Microsoft.PowerShell.Diagnostics help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table TimeCreated, Id, ProviderName, Message" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["journalctl", "--user", "-p", "err", "-b", "--no-pager", "-n", "50"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "journalctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["log", "show", "--last", "1h", "--predicate", "messageType == fault", "--style", "compact"], "privilege": "user", "risk": "L1", "output_parse": "lines", "timeout_s": 120, "source": "log(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "logcat", "-d", "-b", "crash"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "Android logcat (crash buffer)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "Privacy & Security", "Analytics & Improvements", "Analytics Data"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: analytics", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "logs.app.crashes", "domain": "logs", "title": "Program crashes", "summary": "programs that crashed or hung recently (why an app will not start)",
+      "intents": { "en": ["which apps crashed", "app crash history"], "hi": ["कौन से ऐप क्रैश हुए", "ऐप क्रैश का इतिहास"], "hinglish": ["kaun se apps crash hue", "app crash history dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-WinEvent", "-FilterHashtable", "@{LogName='Application';Id=1000,1002}", "-MaxEvents", "20", "-ErrorAction", "SilentlyContinue", "|", "Format-Table", "TimeCreated,Id,Message", "-AutoSize", "-Wrap", "|", "Out-String", "-Width", "250"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "timeout_s": 60, "source": "Get-WinEvent (Microsoft.PowerShell.Diagnostics help); event 1000 = Application Error, 1002 = Application Hang", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table TimeCreated, Id, Message" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["coredumpctl", "list", "--no-pager"], "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["systemd-coredump"], "source": "coredumpctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY", "notes": "Ubuntu desktop keeps crash reports in /var/crash (apport)" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["ls", "-lt", "/Library/Logs/DiagnosticReports"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "ls(1); Console app crash reports", "verified": "REFERENCE_ONLY", "notes": "per-user reports: ~/Library/Logs/DiagnosticReports" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "dumpsys", "dropbox", "--print", "data_app_crash"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android dumpsys dropbox", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "Privacy & Security", "Analytics & Improvements", "Analytics Data (names with the app)"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: analytics", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "logs.reliability.open", "domain": "logs", "title": "Reliability history", "summary": "open the reliability history (a timeline of crashes and failures)",
+      "intents": { "en": ["open reliability monitor", "reliability history"], "hi": ["विश्वसनीयता इतिहास खोलो", "रिलायबिलिटी मॉनिटर खोलो"], "hinglish": ["reliability monitor kholo", "reliability history dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["perfmon", "/rel"], "privilege": "user", "risk": "L1", "output_parse": "none", "source": "perfmon /rel (Reliability Monitor)", "verified": "HELP_CHECKED", "verified_evidence": "perfmon.exe present in System32 on build 26300; opens a window, not run here" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "no reliability timeline; logs.system.errors and logs.app.crashes show the same facts", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "gui_steps", "steps": ["open Console", "Crash Reports"], "privilege": "user", "risk": "L1", "source": "Apple Console User Guide", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android has no reliability timeline", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS has no reliability timeline", "verified": "REFERENCE_ONLY" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OS ATLAS (docs/OS_ATLAS.md): the hash-indexed list of OS actions + troubleshooting playbooks for Windows 11 / 10, Linux, Ubuntu, CentOS, macOS,
+       Android and iOS; the strict validator, the inverted-index retrieval, OS detection, the hardened argv executor and the learned overlay.
+       net9.0 and BCL only (no Windows API), so the index and the validator run on any host; on a non-Windows host the atlas is reference-only.
+       The shipped data (data/osatlas/actions + playbooks) is embedded; the CLI (VAANI.OsAtlas.Cli) validates it on every build. -->
+  <PropertyGroup>
+    <TargetFramework>$(VaaniLibFramework)</TargetFramework>
+    <RootNamespace>VAANI.OsAtlas</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\osatlas\actions\**\*.json" LogicalName="osatlas/actions/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\data\osatlas\playbooks\**\*.json" LogicalName="osatlas/playbooks/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

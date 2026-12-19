@@ -1,0 +1,866 @@
+<UserControl x:Class="VAANI.Shell.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:th="clr-namespace:VAANI.Shell.Theme" xmlns:v="clr-namespace:VAANI.Shell.Views"
+             FontFamily="{DynamicResource UiFont}" FontSize="14" Foreground="{DynamicResource St.Ink}"
+             AutomationProperties.Name="{th:LiveLoc settings.title}" AutomationProperties.AutomationId="SettingsView">
+    <!-- SU 2026-12-14 redesign (owner: "make setting UI easy and attractive"): a rail of friendly categories, search in three languages, Simple / Advanced,
+         one card per setting (plain explanation, current value, tip, reset), an undo toast, status chips, and the Skills & Plugins page.
+         Every control keeps its old name, key and service; the cards only arrange them. DataContext = SettingsViewModel. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Views/SettingsKit.xaml"/></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border x:Name="PageRoot" Background="{DynamicResource St.Page}" CornerRadius="20" Binding.SourceUpdated="OnSourceUpdated">
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition x:Name="RailColumn" Width="244"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+            <!-- ============ category rail ============ -->
+            <Border x:Name="CategoryRail" Background="{DynamicResource St.Rail}" BorderBrush="{DynamicResource St.Border}" BorderThickness="0,0,1,0" CornerRadius="20,0,0,20" Padding="12,18,12,12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="6,0,6,16">
+                        <Border x:Name="LogoPlate" Background="Transparent" Padding="0,6" HorizontalAlignment="Left">
+                            <Image x:Name="LogoImage" Height="30" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Vaani logo"/>
+                        </Border>
+                        <TextBlock x:Name="RailTitle" Text="{th:LiveLoc settings.title}" Style="{StaticResource St.Text.H2}" Margin="4,14,0,0">
+                            <TextBlock.Visibility><Binding Path="IsCompact" RelativeSource="{RelativeSource AncestorType=v:SettingsView}" Converter="{StaticResource BoolToVis}" ConverterParameter="invert"/></TextBlock.Visibility>
+                        </TextBlock>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl x:Name="CategoryList" ItemsSource="{Binding Page.Categories}" IsTabStop="False" KeyboardNavigation.DirectionalNavigation="Cycle">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton x:Name="CategoryItem" Style="{StaticResource St.RailItem}" GroupName="SettingsCategory" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                 AutomationProperties.Name="{Binding Title}" AutomationProperties.AutomationId="{Binding AutomationId}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ============ main area ============ -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+                <!-- top bar: page title, Simple / Advanced, search -->
+                <Grid x:Name="TopBar" Margin="28,22,28,8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock x:Name="PageTitle" Text="{Binding Page.PageTitle}" Style="{StaticResource St.Text.H1}"/>
+                        <TextBlock x:Name="PageHelp" Text="{Binding Page.PageHelp}" Style="{StaticResource St.Text.Help}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel x:Name="ViewModeSwitch" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0" Visibility="{Binding Page.ShowSettingsList, Converter={StaticResource BoolToVis}}">
+                        <RadioButton x:Name="SimpleViewRadio" Style="{StaticResource St.Segment}" GroupName="SettingsViewMode" IsChecked="{Binding Page.IsSimple, Mode=TwoWay}" Margin="0,0,6,0"
+                                     AutomationProperties.Name="{th:LiveLoc hub.view.simple.label}" ToolTip="{th:LiveLoc hub.view.simple.tip}">
+                            <TextBlock Text="{th:LiveLoc hub.view.simple}" Style="{StaticResource St.Text.Inherit}"/>
+                        </RadioButton>
+                        <RadioButton x:Name="AdvancedViewRadio" Style="{StaticResource St.Segment}" GroupName="SettingsViewMode" IsChecked="{Binding Page.IsAdvanced, Mode=TwoWay}" Margin="0"
+                                     AutomationProperties.Name="{th:LiveLoc hub.view.advanced.label}" ToolTip="{th:LiveLoc hub.view.advanced.tip}">
+                            <TextBlock Text="{th:LiveLoc hub.view.advanced}" Style="{StaticResource St.Text.Inherit}"/>
+                        </RadioButton>
+                    </StackPanel>
+                    <Grid x:Name="SearchRow" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0" MaxWidth="620" HorizontalAlignment="Left" Visibility="{Binding Page.ShowSettingsList, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource St.SearchBox}" Tag="{th:LiveLoc hub.search.placeholder}" MinWidth="260"
+                                 Text="{Binding Page.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc hub.search.label}"/>
+                        <Button x:Name="ClearSearchButton" Grid.Column="1" Style="{StaticResource St.LinkButton}" Margin="8,0,0,0" Command="{Binding Page.ClearSearchCommand}"
+                                Content="{th:LiveLoc hub.search.clear}" AutomationProperties.Name="{th:LiveLoc hub.search.clear}"
+                                Visibility="{Binding Page.HasSearchText, Converter={StaticResource BoolToVis}}"/>
+                    </Grid>
+                </Grid>
+
+                <!-- ============ the cards ============ -->
+                <ScrollViewer x:Name="PageScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False" th:Motion.FadeInOnLoad="True"
+                              Visibility="{Binding Page.ShowSettingsList, Converter={StaticResource BoolToVis}}">
+                    <StackPanel x:Name="CardStack" Margin="28,8,28,110" MaxWidth="920" HorizontalAlignment="Stretch">
+
+                        <Border Style="{StaticResource St.TonePill}" Tag="warn" CornerRadius="12" Padding="14,10" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                                Visibility="{Binding UnavailableNotice, Converter={StaticResource HasText}}">
+                            <TextBlock x:Name="UnavailableNotice" Text="{Binding UnavailableNotice}" FontSize="13" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- status chips (Home) -->
+                        <ItemsControl x:Name="StatusChips" ItemsSource="{Binding Page.Chips}" IsTabStop="False" Margin="0,4,0,4"
+                                      Visibility="{Binding Page.ShowChips, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource St.CardBox}" Padding="14,12" Margin="0,0,12,12" Width="200"
+                                            AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Title}">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource St.TonePill}" Tag="{Binding Tone}">
+                                                    <TextBlock Text="{Binding StateText}" Style="{StaticResource St.PillText}"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource St.Text.Label}" Margin="0,2,8,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource St.Text.Help}" Margin="0,6,0,8" MinHeight="38" TextTrimming="CharacterEllipsis" MaxHeight="38"/>
+                                            <Button x:Name="ChipAction" Style="{StaticResource St.SmallButton}" Margin="0" Content="{Binding ActionText}" Command="{Binding ActionCommand}"
+                                                    Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}"
+                                                    AutomationProperties.Name="{Binding ActionLabel}" AutomationProperties.AutomationId="{Binding ActionAutomationId}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Simple view hint -->
+                        <Border x:Name="SimpleHint" Style="{StaticResource St.TonePill}" Tag="info" CornerRadius="12" Padding="14,8" Margin="0,0,0,12" HorizontalAlignment="Stretch"
+                                Visibility="{Binding Page.ShowSimpleHint, Converter={StaticResource BoolToVis}}">
+                            <DockPanel>
+                                <Button x:Name="ShowAdvancedButton" DockPanel.Dock="Right" Style="{StaticResource St.LinkButton}" Command="{Binding Page.ShowAdvancedCommand}"
+                                        Content="{th:LiveLoc hub.view.showall}" AutomationProperties.Name="{th:LiveLoc hub.view.showall}"/>
+                                <TextBlock Text="{th:LiveLoc hub.view.hint}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- search: nothing found -->
+                        <Border x:Name="NoResultsPanel" Style="{StaticResource St.CardBox}" Padding="24" Visibility="{Binding Page.NoResults, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Page.NoResultsText}" Style="{StaticResource St.Text.CardTitle}"/>
+                                <TextBlock Text="{th:LiveLoc hub.search.none.help}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ======== Basic: language & voice ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[basic], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=basic}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Icon.Globe}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.basic}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[reply_language]}">
+                            <ComboBox x:Name="LanguageBox" Style="{StaticResource St.Combo}" Width="320" ItemsSource="{Binding LanguageOptions}"
+                                      SelectedItem="{Binding SelectedLanguage, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.automation.language}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource LanguageName}}"/></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[ui_language]}">
+                            <StackPanel>
+                                <ComboBox x:Name="UiLanguageBox" Style="{StaticResource St.Combo}" Width="320" ItemsSource="{Binding UiLanguageOptions}" SelectedValuePath="Value"
+                                          SelectedValue="{Binding SelectedUiLanguage, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.automation.ui}">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock x:Name="UiLanguageStatusLine" Text="{Binding UiLanguageStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,6,0,0"
+                                           Visibility="{Binding UiLanguageStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[voice_engine]}">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton x:Name="VoiceEngineWindowsRadio" Style="{StaticResource St.Segment}" GroupName="VoiceEngine" IsChecked="{Binding VoiceEngineWindows, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                 AutomationProperties.Name="{th:LiveLoc settings.voice.engine.windows}">
+                                        <TextBlock Text="{th:LiveLoc hub.voice.windows}" Style="{StaticResource St.Text.Inherit}"/>
+                                    </RadioButton>
+                                    <RadioButton x:Name="VoiceEnginePiperRadio" Style="{StaticResource St.Segment}" GroupName="VoiceEngine" IsChecked="{Binding VoiceEnginePiper, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                 IsEnabled="{Binding PiperAvailable}" AutomationProperties.Name="{th:LiveLoc settings.voice.engine.piper}">
+                                        <TextBlock Text="{th:LiveLoc hub.voice.piper}" Style="{StaticResource St.Text.Inherit}"/>
+                                    </RadioButton>
+                                </WrapPanel>
+                                <TextBlock x:Name="PiperNotInstalledLine" Text="{Binding PiperUnavailableReason}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0"
+                                           Visibility="{Binding PiperNotInstalled, Converter={StaticResource BoolToVis}}"/>
+                                <Button x:Name="TestVoiceButton" Style="{StaticResource St.Button}" Command="{Binding TestVoiceCommand}" AutomationProperties.Name="{th:LiveLoc settings.voice.test}">
+                                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Icon.Speaker}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{th:LiveLoc settings.voice.test}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                </Button>
+                                <TextBlock x:Name="VoiceTestLine" Text="{Binding VoiceTestResultText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding VoiceTestResultText, Converter={StaticResource HasText}}"/>
+                                <TextBlock x:Name="VoiceEngineStatusLine" Text="{Binding VoiceEngineStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0"
+                                           Visibility="{Binding VoiceEngineStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- ======== Brain & internet ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[brain], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=brain}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Icon.Brain}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.brain}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[web_search]}">
+                            <StackPanel>
+                                <CheckBox x:Name="WebSearchSwitch" Style="{StaticResource St.Switch}" IsChecked="{Binding WebSearchEnabled, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                          AutomationProperties.Name="{th:LiveLoc hub.s.web_search.switch}">
+                                    <TextBlock Text="{th:LiveLoc hub.s.web_search.switch}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                                <TextBlock x:Name="WebSearchStatusLine" Text="{Binding WebSearchStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding WebSearchStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- FX 2026-12-14 (D): OpenRouter key + model picker + test + brain switch (DataContext = OpenRouterSettingsViewModel) -->
+                        <v:SettingCard x:Name="OpenRouterCard" Entry="{Binding Page.E[openrouter]}">
+                            <StackPanel DataContext="{Binding OpenRouter}">
+                                <TextBlock x:Name="OpenRouterListStatus" Text="{Binding ListStatus}" Style="{StaticResource St.Text.Help}" Margin="0,0,0,8" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="OpenRouterListStatus"/>
+                                <!-- key -->
+                                <TextBlock Text="{th:LiveLoc hub.or.key.label}" Style="{StaticResource St.Text.Label}" Margin="0,0,0,6"/>
+                                <Grid MaxWidth="620" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <PasswordBox x:Name="OpenRouterKeyBox" Style="{StaticResource St.KeyBox}" MinWidth="240" AutomationProperties.Name="{th:LiveLoc hub.or.key.label}"
+                                                 AutomationProperties.AutomationId="OpenRouterKeyBox"/>
+                                    <Button x:Name="SaveOpenRouterKeyButton" Grid.Column="1" Style="{StaticResource St.PrimaryButton}" Margin="8,0,0,0" Content="{th:LiveLoc hub.or.key.save}" Click="OnSaveOpenRouterKey"
+                                            AutomationProperties.Name="{th:LiveLoc hub.or.key.save}" AutomationProperties.AutomationId="SaveOpenRouterKeyButton"/>
+                                    <Button x:Name="RemoveOpenRouterKeyButton" Grid.Column="2" Style="{StaticResource St.Button}" Margin="8,0,0,0" Content="{th:LiveLoc hub.or.key.remove}" Command="{Binding RemoveKeyCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc hub.or.key.remove}" AutomationProperties.AutomationId="RemoveOpenRouterKeyButton"/>
+                                </Grid>
+                                <TextBlock x:Name="OpenRouterKeyState" Text="{Binding KeyStateText}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0" AutomationProperties.AutomationId="OpenRouterKeyState"/>
+                                <TextBlock x:Name="OpenRouterKeyStatus" Text="{Binding KeyStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding KeyStatus, Converter={StaticResource HasText}}"
+                                           AutomationProperties.AutomationId="OpenRouterKeyStatus"/>
+                                <Border Style="{StaticResource St.Divider}"/>
+                                <!-- the brain switch + privacy -->
+                                <CheckBox x:Name="OpenRouterBrainSwitch" Style="{StaticResource St.Switch}" IsChecked="{Binding BrainOn, Mode=TwoWay}"
+                                          AutomationProperties.Name="{th:LiveLoc hub.or.brain.switch}" AutomationProperties.AutomationId="OpenRouterBrainSwitch">
+                                    <TextBlock Text="{th:LiveLoc hub.or.brain.switch}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                                <TextBlock x:Name="OpenRouterPrivacy" Text="{th:LiveLoc hub.or.privacy}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="OpenRouterBrainStatus" Text="{Binding BrainStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding BrainStatus, Converter={StaticResource HasText}}"/>
+                                <Border Style="{StaticResource St.Divider}"/>
+                                <!-- the model picker -->
+                                <DockPanel Margin="0,0,0,6">
+                                    <Button x:Name="OpenRouterRefreshButton" DockPanel.Dock="Right" Style="{StaticResource St.LinkButton}" Content="{th:LiveLoc hub.or.refresh}" Command="{Binding RefreshCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc hub.or.refresh}" AutomationProperties.AutomationId="OpenRouterRefreshButton"/>
+                                    <TextBlock Text="{th:LiveLoc hub.or.models}" Style="{StaticResource St.Text.Label}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <Border Style="{StaticResource St.Inset}" Padding="12,8" Margin="0,0,0,8">
+                                    <TextBlock x:Name="OpenRouterCurrentModel" Text="{Binding SelectedModelText}" Style="{StaticResource St.Text}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               AutomationProperties.AutomationId="OpenRouterCurrentModel"/>
+                                </Border>
+                                <Border x:Name="OpenRouterFreeNote" Style="{StaticResource St.TonePill}" Tag="warn" CornerRadius="10" Padding="12,8" Margin="0,0,0,8" HorizontalAlignment="Stretch"
+                                        Visibility="{Binding IsFreeSelected, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{th:LiveLoc hub.or.free.note}" FontSize="12.5" TextWrapping="Wrap"/>
+                                        <CheckBox x:Name="OpenRouterFreeConsent" Style="{StaticResource St.Switch}" IsChecked="{Binding FreeConsent, Mode=TwoWay}" Margin="0,6,0,0"
+                                                  AutomationProperties.Name="{th:LiveLoc hub.or.free.consent}" AutomationProperties.AutomationId="OpenRouterFreeConsent">
+                                            <TextBlock Text="{th:LiveLoc hub.or.free.consent}" Style="{StaticResource St.Text}" TextWrapping="Wrap"/>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </Border>
+                                <TextBox x:Name="OpenRouterSearchBox" Style="{StaticResource St.SearchBox}" Tag="{th:LiveLoc hub.or.search}" MaxWidth="620" HorizontalAlignment="Left" MinWidth="420"
+                                         Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc hub.or.search}"
+                                         AutomationProperties.AutomationId="OpenRouterSearchBox"/>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <ToggleButton x:Name="OpenRouterFilterFree" AutomationProperties.AutomationId="OpenRouterFilterFree" Style="{StaticResource St.Chip}" IsChecked="{Binding FilterFree, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.f.free}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.f.free}" Style="{StaticResource St.Text.Inherit}"/></ToggleButton>
+                                    <ToggleButton x:Name="OpenRouterFilterCheap" AutomationProperties.AutomationId="OpenRouterFilterCheap" Style="{StaticResource St.Chip}" IsChecked="{Binding FilterCheap, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.f.cheap}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.f.cheap}" Style="{StaticResource St.Text.Inherit}"/></ToggleButton>
+                                    <ToggleButton x:Name="OpenRouterFilterLong" AutomationProperties.AutomationId="OpenRouterFilterLong" Style="{StaticResource St.Chip}" IsChecked="{Binding FilterLongContext, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.f.long}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.f.long}" Style="{StaticResource St.Text.Inherit}"/></ToggleButton>
+                                    <ToggleButton x:Name="OpenRouterFilterJson" AutomationProperties.AutomationId="OpenRouterFilterJson" Style="{StaticResource St.Chip}" IsChecked="{Binding FilterJson, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.f.json}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.f.json}" Style="{StaticResource St.Text.Inherit}"/></ToggleButton>
+                                    <ToggleButton x:Name="OpenRouterFilterTools" AutomationProperties.AutomationId="OpenRouterFilterTools" Style="{StaticResource St.Chip}" IsChecked="{Binding FilterTools, Mode=TwoWay}" Margin="0,0,16,6" AutomationProperties.Name="{th:LiveLoc hub.or.f.tools}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.f.tools}" Style="{StaticResource St.Text.Inherit}"/></ToggleButton>
+                                    <TextBlock Text="{th:LiveLoc hub.or.sort}" Style="{StaticResource St.Text.Small}" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                                    <RadioButton x:Name="OpenRouterSortRec" AutomationProperties.AutomationId="OpenRouterSortRec" Style="{StaticResource St.Segment}" GroupName="OpenRouterSort" IsChecked="{Binding SortRecommended, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.sort.rec}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.sort.rec}" Style="{StaticResource St.Text.Inherit}"/></RadioButton>
+                                    <RadioButton x:Name="OpenRouterSortPrice" AutomationProperties.AutomationId="OpenRouterSortPrice" Style="{StaticResource St.Segment}" GroupName="OpenRouterSort" IsChecked="{Binding SortPrice, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.sort.price}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.sort.price}" Style="{StaticResource St.Text.Inherit}"/></RadioButton>
+                                    <RadioButton x:Name="OpenRouterSortName" AutomationProperties.AutomationId="OpenRouterSortName" Style="{StaticResource St.Segment}" GroupName="OpenRouterSort" IsChecked="{Binding SortName, Mode=TwoWay}" Margin="0,0,6,6" AutomationProperties.Name="{th:LiveLoc hub.or.sort.name}">
+                                        <TextBlock Text="{th:LiveLoc hub.or.sort.name}" Style="{StaticResource St.Text.Inherit}"/></RadioButton>
+                                </WrapPanel>
+                                <TextBlock x:Name="OpenRouterShown" Text="{Binding ShownText}" Style="{StaticResource St.Text.Small}" Margin="0,2,0,6"/>
+                                <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsControl x:Name="OpenRouterModelList" ItemsSource="{Binding Rows}" IsTabStop="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource St.Inset}" Padding="12,8" Margin="0,0,0,6" AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Id}">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center" Content="{Binding UseLabel}" Command="{Binding UseCommand}"
+                                                                AutomationProperties.Name="{Binding UseAutomationName}" AutomationProperties.AutomationId="{Binding UseAutomationId}">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource St.Button}">
+                                                                    <Style.Triggers><DataTrigger Binding="{Binding IsCurrent}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                        </Button>
+                                                        <StackPanel>
+                                                            <WrapPanel>
+                                                                <TextBlock Text="{Binding Id}" Style="{StaticResource St.Text}" FontWeight="SemiBold" Margin="0,0,8,2"/>
+                                                                <Border Style="{StaticResource St.TonePill}" Tag="ok" Margin="0,0,6,2" Visibility="{Binding Recommended, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock Text="{th:LiveLoc hub.or.badge.rec}" Style="{StaticResource St.PillText}"/></Border>
+                                                                <Border Style="{StaticResource St.TonePill}" Tag="warn" Margin="0,0,6,2" Visibility="{Binding Free, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock Text="{th:LiveLoc hub.or.f.free}" Style="{StaticResource St.PillText}"/></Border>
+                                                                <Border Style="{StaticResource St.TonePill}" Tag="info" Margin="0,0,6,2" Visibility="{Binding Json, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock Text="{th:LiveLoc hub.or.badge.json}" Style="{StaticResource St.PillText}"/></Border>
+                                                                <Border Style="{StaticResource St.TonePill}" Tag="info" Margin="0,0,6,2" Visibility="{Binding Tools, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock Text="{th:LiveLoc hub.or.badge.tools}" Style="{StaticResource St.PillText}"/></Border>
+                                                            </WrapPanel>
+                                                            <TextBlock Text="{Binding Name}" Style="{StaticResource St.Text.Small}" TextTrimming="CharacterEllipsis"/>
+                                                            <WrapPanel>
+                                                                <TextBlock Text="{Binding PriceText}" Style="{StaticResource St.Text.Help}" Margin="0,0,12,0"/>
+                                                                <TextBlock Text="{Binding ContextText}" Style="{StaticResource St.Text.Help}" Margin="0,0,12,0"/>
+                                                                <TextBlock Text="{Binding ThinkingText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding Thinking, Converter={StaticResource BoolToVis}}"/>
+                                                            </WrapPanel>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <TextBlock Text="{th:LiveLoc hub.or.manual}" Style="{StaticResource St.Text.Label}" Margin="0,10,0,6"/>
+                                <Grid MaxWidth="620" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="OpenRouterManualId" Style="{StaticResource St.Input}" MinWidth="240" Text="{Binding ManualId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="{th:LiveLoc hub.or.manual}" AutomationProperties.AutomationId="OpenRouterManualId"/>
+                                    <Button x:Name="OpenRouterUseManualButton" Grid.Column="1" Style="{StaticResource St.Button}" Margin="8,0,0,0" Content="{th:LiveLoc hub.or.manual.use}" Command="{Binding UseTypedIdCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc hub.or.manual.use}" AutomationProperties.AutomationId="OpenRouterUseManualButton"/>
+                                </Grid>
+                                <TextBlock x:Name="OpenRouterModelStatus" Text="{Binding ModelStatus}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0" Visibility="{Binding ModelStatus, Converter={StaticResource HasText}}"/>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button x:Name="OpenRouterTestButton" Style="{StaticResource St.PrimaryButton}" Command="{Binding TestCommand}" AutomationProperties.Name="{th:LiveLoc hub.or.test}"
+                                            AutomationProperties.AutomationId="OpenRouterTestButton">
+                                        <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Hub.Icon.Check}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{th:LiveLoc hub.or.test}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                                <TextBlock x:Name="OpenRouterTestResult" Text="{Binding TestResultText}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding TestResultText, Converter={StaticResource HasText}}"
+                                           AutomationProperties.AutomationId="OpenRouterTestResult" AutomationProperties.LiveSetting="Polite">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource St.Text.Warn}">
+                                            <Style.Triggers><DataTrigger Binding="{Binding TestOk}" Value="True"><Setter Property="Foreground" Value="{DynamicResource St.OkInk}"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- FX 2026-12-14 (E6): news feeds + weather city -->
+                        <v:SettingCard x:Name="NewsFeedsCard" Entry="{Binding Page.E[news_feeds]}">
+                            <StackPanel DataContext="{Binding News}">
+                                <TextBlock Text="{th:LiveLoc hub.news.feeds.label}" Style="{StaticResource St.Text.Label}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="NewsFeedsBox" Style="{StaticResource St.Input}" MaxWidth="620" HorizontalAlignment="Stretch" AcceptsReturn="True" MinHeight="96" TextWrapping="NoWrap"
+                                         VerticalContentAlignment="Top" Text="{Binding FeedsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc hub.news.feeds.label}"
+                                         AutomationProperties.AutomationId="NewsFeedsBox"/>
+                                <TextBlock Text="{th:LiveLoc hub.news.city.label}" Style="{StaticResource St.Text.Label}" Margin="0,12,0,6"/>
+                                <TextBox x:Name="WeatherCityBox" Style="{StaticResource St.Input}" MaxWidth="320" HorizontalAlignment="Left" MinWidth="200"
+                                         Text="{Binding CityText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc hub.news.city.label}"
+                                         AutomationProperties.AutomationId="WeatherCityBox"/>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button x:Name="SaveNewsFeedsButton" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc hub.news.save}" Command="{Binding SaveCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc hub.news.save}" AutomationProperties.AutomationId="SaveNewsFeedsButton"/>
+                                    <Button x:Name="ResetNewsFeedsButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc hub.news.reset}" Command="{Binding ResetCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc hub.news.reset}" AutomationProperties.AutomationId="ResetNewsFeedsButton"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="NewsFeedsStatus" Text="{Binding Status}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0" Visibility="{Binding Status, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[providers]}">
+                            <StackPanel>
+                                <TextBlock x:Name="ProvidersTitle" Text="{th:LiveLoc settings.providers.title}" Style="{StaticResource St.Text.Label}"/>
+                                <TextBlock Text="{th:LiveLoc settings.providers.help}" Style="{StaticResource St.Text.Help}" Margin="0,0,0,10"/>
+                                <ItemsControl x:Name="ProviderList" ItemsSource="{Binding Providers}" IsTabStop="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource St.Inset}" Padding="16" Margin="0,0,0,10">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <ToggleButton x:Name="UseToggle" DockPanel.Dock="Right" Style="{StaticResource St.ToggleSwitch}" IsChecked="{Binding IsOn, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="16,0,0,0"
+                                                                      AutomationProperties.Name="{Binding UseLabel}"/>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" Style="{StaticResource St.Text.CardTitle}"/>
+                                                            <TextBlock Text="{Binding Note}" Style="{StaticResource St.Text.Help}"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <TextBlock x:Name="PriceLine" Text="{Binding PriceSummary}" Style="{StaticResource St.Text.Help}" Margin="0,8,0,0" Visibility="{Binding PriceSummary, Converter={StaticResource HasText}}"/>
+                                                    <TextBlock x:Name="KeyLine" Text="{Binding KeyStateText}" Style="{StaticResource St.Text.Help}" Margin="0,2,0,0" Visibility="{Binding KeyStateText, Converter={StaticResource HasText}}"/>
+                                                    <TextBlock Text="{th:LiveLoc settings.provider.key.label}" Style="{StaticResource St.Text.Label}" Margin="0,12,0,6"/>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                        <PasswordBox x:Name="KeyBox" Style="{StaticResource St.KeyBox}" AutomationProperties.Name="{Binding KeyLabel}" ToolTip="{th:LiveLoc settings.provider.key.label}"/>
+                                                        <Button x:Name="SaveKeyButton" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc settings.provider.key.save}" Click="OnSaveKey"
+                                                                AutomationProperties.Name="{th:LiveLoc settings.provider.key.save}"/>
+                                                    </Grid>
+                                                    <TextBlock x:Name="KeyStatusLine" Text="{Binding KeyStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding KeyStatus, Converter={StaticResource HasText}}"/>
+                                                    <Grid Margin="0,12,0,0">
+                                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{th:LiveLoc settings.provider.model}" Style="{StaticResource St.Text.Label}"/>
+                                                        <TextBlock Grid.Column="1" Margin="8,0,0,6" Text="{th:LiveLoc settings.provider.price.in}" Style="{StaticResource St.Text.Label}"/>
+                                                        <TextBlock Grid.Column="2" Margin="8,0,0,6" Text="{th:LiveLoc settings.provider.price.out}" Style="{StaticResource St.Text.Label}"/>
+                                                        <TextBox x:Name="ModelBox" Grid.Row="1" Style="{StaticResource St.Input}" Text="{Binding Model, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding ModelLabel}" ToolTip="{th:LiveLoc settings.provider.model}"/>
+                                                        <TextBox x:Name="PriceInBox" Grid.Row="1" Grid.Column="1" Style="{StaticResource St.Input}" Margin="8,0,0,0" Text="{Binding PriceInText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding PriceInLabel}" ToolTip="{th:LiveLoc settings.provider.price.in}"/>
+                                                        <TextBox x:Name="PriceOutBox" Grid.Row="1" Grid.Column="2" Style="{StaticResource St.Input}" Margin="8,0,0,0" Text="{Binding PriceOutText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding PriceOutLabel}" ToolTip="{th:LiveLoc settings.provider.price.out}"/>
+                                                        <Button x:Name="SaveTermsButton" Grid.Row="1" Grid.Column="3" Margin="8,0,0,0" Style="{StaticResource St.Button}" Content="{th:LiveLoc settings.provider.terms.save}" Click="OnSaveTerms"
+                                                                AutomationProperties.Name="{th:LiveLoc settings.provider.terms.save}"/>
+                                                    </Grid>
+                                                    <TextBlock x:Name="TermsStatusLine" Text="{Binding TermsStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding TermsStatus, Converter={StaticResource HasText}}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="NoProviders" Text="{th:LiveLoc settings.providers.none}" Style="{StaticResource St.Text.Help}" Visibility="{Binding NoProviders, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[budget]}">
+                            <StackPanel>
+                                <TextBlock x:Name="CapLine" Text="{Binding CapSummary}" Style="{StaticResource St.Text.CardTitle}" FontWeight="Normal" Visibility="{Binding CapSummary, Converter={StaticResource HasText}}"/>
+                                <TextBlock x:Name="SpendLine" Text="{Binding SpendSummary}" Style="{StaticResource St.Text.Help}" Margin="0,2,0,0" Visibility="{Binding SpendSummary, Converter={StaticResource HasText}}"/>
+                                <TextBlock Text="{th:LiveLoc settings.cap.label}" Style="{StaticResource St.Text.Label}" Margin="0,12,0,6"/>
+                                <Grid MaxWidth="420" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CapBox" Style="{StaticResource St.Input}" MinWidth="160" Text="{Binding MonthlyCapText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc settings.automation.cap}"
+                                             ToolTip="{th:LiveLoc settings.cap.label}"/>
+                                    <Button x:Name="SaveCapButton" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc settings.cap.save}" Command="{Binding SaveCapCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc settings.cap.save}"/>
+                                </Grid>
+                                <TextBlock x:Name="CapStatusLine" Text="{Binding CapStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding CapStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- ======== Listen & talk ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[listen], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=listen}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Icon.Mic}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.listen}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[mic]}">
+                            <StackPanel>
+                                <ComboBox x:Name="MicDeviceBox" Style="{StaticResource St.Combo}" Width="360" ItemsSource="{Binding InputDevices}"
+                                          SelectedItem="{Binding SelectedInputDevice, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc hub.s.mic.title}"/>
+                                <TextBlock x:Name="InputDevicesNoteLine" Text="{Binding InputDevicesNote}" Style="{StaticResource St.Text.Warn}" Margin="0,6,0,0" Visibility="{Binding InputDevicesNote, Converter={StaticResource HasText}}"/>
+                                <TextBlock x:Name="SpeechSettingStatusLine" Text="{Binding SpeechSettingStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,6,0,0" Visibility="{Binding SpeechSettingStatus, Converter={StaticResource HasText}}"/>
+                                <Button x:Name="TestSpeechButton" Style="{StaticResource St.Button}" Margin="0,12,8,8" Command="{Binding TestSpeechCommand}" AutomationProperties.Name="{th:LiveLoc settings.speech.test.button}">
+                                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Icon.Mic}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{th:LiveLoc settings.speech.test.button}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                </Button>
+                                <TextBlock x:Name="TestSpeechLine" Text="{Binding TestSpeechResultText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding TestSpeechResultText, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[wake_word]}">
+                            <StackPanel>
+                                <CheckBox x:Name="WakeWordSwitch" Style="{StaticResource St.Switch}" IsChecked="{Binding WakeWordRequired, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                          AutomationProperties.Name="{th:LiveLoc hub.s.wake_word.switch}">
+                                    <TextBlock Text="{th:LiveLoc hub.s.wake_word.switch}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                                <TextBlock x:Name="WakeWordHelpLine" Text="{Binding WakeWordHelpText}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0"/>
+                                <CheckBox x:Name="SpeakTypedRepliesSwitch" Style="{StaticResource St.Switch}" IsChecked="{Binding SpeakTypedReplies, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,12,0,0"
+                                          AutomationProperties.Name="{th:LiveLoc hub.s.speak_typed.switch}">
+                                    <TextBlock Text="{th:LiveLoc hub.s.speak_typed.switch}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[stt_engine]}">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton x:Name="SttEngineWhisperRadio" Style="{StaticResource St.Segment}" GroupName="SttEngine" IsChecked="{Binding SttEngineWhisper, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                 AutomationProperties.Name="{th:LiveLoc settings.stt.engine.whisper}">
+                                        <TextBlock Text="{th:LiveLoc hub.stt.whisper}" Style="{StaticResource St.Text.Inherit}"/>
+                                    </RadioButton>
+                                    <RadioButton x:Name="SttEngineVoiceMicRadio" Style="{StaticResource St.Segment}" GroupName="SttEngine" IsChecked="{Binding SttEngineVoiceMic, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                 AutomationProperties.Name="{th:LiveLoc settings.stt.engine.voicemic}">
+                                        <TextBlock Text="{th:LiveLoc hub.stt.voicemic}" Style="{StaticResource St.Text.Inherit}"/>
+                                    </RadioButton>
+                                </WrapPanel>
+                                <TextBlock x:Name="SttEngineNote" Text="{th:LiveLoc settings.stt.engine.note}" Style="{StaticResource St.Text.Help}" Visibility="{Binding SttEngineVoiceMic, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock x:Name="SttEngineStatusLine" Text="{Binding SttEngineStatusText}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,8" Visibility="{Binding SttEngineStatusText, Converter={StaticResource HasText}}"/>
+                                <Button x:Name="CheckSttEngineButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc settings.stt.engine.check}" Command="{Binding CheckSttEngineCommand}"
+                                        AutomationProperties.Name="{th:LiveLoc settings.stt.engine.check}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[speech_models]}">
+                            <StackPanel>
+                                <TextBlock x:Name="SttModelStatusLine" Text="{Binding SttModelStatusText}" Margin="0,0,0,10">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource St.Text.Warn}">
+                                            <Style.Triggers><DataTrigger Binding="{Binding SttModelIsReady}" Value="True"><Setter Property="Foreground" Value="{DynamicResource St.OkInk}"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{th:LiveLoc settings.speech.stt.path}" Style="{StaticResource St.Text.Label}"/>
+                                <Grid MaxWidth="680" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBox x:Name="SttPathBox" Style="{StaticResource St.Input}" MinWidth="260" Text="{Binding SttModelPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc settings.automation.stt}"/>
+                                    <Button x:Name="BrowseSttModelButton" Grid.Column="1" Style="{StaticResource St.Button}" Margin="8,0,0,0" Command="{Binding BrowseSttModelCommand}" AutomationProperties.Name="{th:LiveLoc hub.browse}">
+                                        <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Icon.Folder}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{th:LiveLoc hub.browse}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                    </Button>
+                                </Grid>
+                                <TextBlock Text="{Binding SttRecommendedModelText}" Style="{StaticResource St.Text.Small}" Margin="0,4,0,12"/>
+                                <TextBlock Text="{th:LiveLoc settings.speech.embed.path}" Style="{StaticResource St.Text.Label}"/>
+                                <TextBox x:Name="EmbedPathBox" Style="{StaticResource St.Input}" MaxWidth="680" HorizontalAlignment="Stretch" Text="{Binding EmbeddingsModelPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{th:LiveLoc settings.automation.embed}"/>
+                                <Button x:Name="SavePathsButton" Style="{StaticResource St.PrimaryButton}" Margin="0,12,8,8" Content="{th:LiveLoc settings.speech.path.save}" Command="{Binding SavePathsCommand}"
+                                        AutomationProperties.Name="{th:LiveLoc settings.speech.path.save}"/>
+                                <TextBlock x:Name="PathsStatusLine" Text="{Binding PathsStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding PathsStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[speech_status]}">
+                            <StackPanel>
+                                <TextBlock x:Name="SpeechTitle" Text="{th:LiveLoc settings.speech.title}" Style="{StaticResource St.Text.Label}"/>
+                                <TextBlock Text="{th:LiveLoc settings.speech.help}" Style="{StaticResource St.Text.Help}" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="SpeechNote" Text="{Binding SpeechStatusNote}" Style="{StaticResource St.Text.Warn}" Margin="0,0,0,8" Visibility="{Binding SpeechStatusNote, Converter={StaticResource HasText}}"/>
+                                <ItemsControl x:Name="EngineList" ItemsSource="{Binding Engines}" IsTabStop="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource St.Inset}" Margin="0,0,0,6" Padding="12,8">
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource St.TonePill}" Margin="0,0,12,0" Width="10" Height="10" Padding="0" CornerRadius="5">
+                                                        <Border.Tag><Binding Path="Available" Converter="{x:Static th:SettingsViewConverters.OkTone}"/></Border.Tag>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Label}" Width="170" DockPanel.Dock="Left" Style="{StaticResource St.Text}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding State}" Style="{StaticResource St.Text.Help}" VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{th:LiveLoc settings.speech.voices}" Style="{StaticResource St.Text.Label}" Margin="0,8,0,4" Visibility="{Binding VoicesText, Converter={StaticResource HasText}}"/>
+                                <TextBlock x:Name="VoicesLine" Text="{Binding VoicesText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding VoicesText, Converter={StaticResource HasText}}"/>
+                                <Button x:Name="OpenMicLabButton" Style="{StaticResource St.Button}" Margin="0,12,8,8" Command="{Binding OpenMicLabCommand}" AutomationProperties.Name="{th:LiveLoc hub.miclab}"
+                                        Visibility="{Binding HasMicLab, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Icon.Mic}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{th:LiveLoc hub.miclab}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                </Button>
+                                <TextBlock x:Name="MicLabStatusLine" Text="{Binding MicLabStatus}" Style="{StaticResource St.Text.Warn}" Visibility="{Binding MicLabStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- ======== Look ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[look], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=look}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Hub.Icon.Palette}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.look}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[theme]}">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton x:Name="ThemeDarkRadio" Style="{StaticResource St.Segment}" GroupName="SettingsTheme" IsChecked="{Binding IsDarkTheme, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                 AutomationProperties.Name="{th:LiveLoc hub.value.dark}">
+                                        <TextBlock Text="{th:LiveLoc hub.value.dark}" Style="{StaticResource St.Text.Inherit}"/>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ThemeLightRadio" Style="{StaticResource St.Segment}" GroupName="SettingsTheme" IsChecked="{Binding IsLightTheme, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                 AutomationProperties.Name="{th:LiveLoc hub.value.light}">
+                                        <TextBlock Text="{th:LiveLoc hub.value.light}" Style="{StaticResource St.Text.Inherit}"/>
+                                    </RadioButton>
+                                </WrapPanel>
+                                <TextBlock x:Name="ThemeStatusLine" Text="{Binding ThemeStatus}" Style="{StaticResource St.Text.Warn}" Visibility="{Binding ThemeStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[avatar_style]}">
+                            <ComboBox x:Name="AvatarStyleBox" DataContext="{Binding Avatar}" Style="{StaticResource St.Combo}" Width="240" ItemsSource="{Binding StyleOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Style, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.style}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[avatar_look]}">
+                            <StackPanel DataContext="{Binding Avatar}">
+                                <ComboBox x:Name="AvatarLookBox" Style="{StaticResource St.Combo}" Width="240" ItemsSource="{Binding LookOptions}" SelectedValuePath="Value" IsEnabled="{Binding LookApplies}"
+                                          SelectedValue="{Binding Look, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.look}">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock x:Name="AvatarLookNote" Text="{Binding LookNote}" Style="{StaticResource St.Text.Warn}" Visibility="{Binding LookNote, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[avatar_quality]}">
+                            <ComboBox x:Name="AvatarQualityBox" DataContext="{Binding Avatar}" Style="{StaticResource St.Combo}" Width="240" ItemsSource="{Binding QualityOptions}" SelectedValuePath="Value"
+                                      SelectedValue="{Binding Quality, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.quality}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[reduce_motion]}">
+                            <CheckBox x:Name="AvatarReduceMotionBox" DataContext="{Binding Avatar}" Style="{StaticResource St.Switch}" IsChecked="{Binding ReduceMotion, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                      AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.reduce}">
+                                <TextBlock Text="{th:LiveLoc settings.avatar.reduce}" Style="{StaticResource St.Text}"/>
+                            </CheckBox>
+                        </v:SettingCard>
+
+                        <!-- owner 2026-12-17: GUI mode (full window) vs the avatar-only overlay; stored by the shell itself (Startup/ShellMode.cs) -->
+                        <Border x:Name="GuiModeCard" Margin="0,0,0,12" Padding="14,12" CornerRadius="10" Background="#14FFFFFF">
+                            <CheckBox x:Name="GuiModeBox" Style="{StaticResource St.Switch}" Checked="OnGuiModeChanged" Unchecked="OnGuiModeChanged" AutomationProperties.Name="GUI mode">
+                                <TextBlock Text="{th:LiveLoc settings.guimode.label}" Style="{StaticResource St.Text}" TextWrapping="Wrap"/>
+                            </CheckBox>
+                        </Border>
+
+                        <v:SettingCard Entry="{Binding Page.E[tray]}">
+                            <StackPanel>
+                                <CheckBox x:Name="MinimizeToTrayBox" Style="{StaticResource St.Switch}" IsChecked="{Binding MinimizeToTray, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.tray.label}">
+                                    <TextBlock Text="{th:LiveLoc settings.tray.label}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                                <TextBlock x:Name="MinimizeToTrayStatusLine" Text="{Binding MinimizeToTrayStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding MinimizeToTrayStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- owner 2026-12-15: the avatar chooser (DataContext = AvatarChooserViewModel; catalogue in Presence/AvatarCatalogue.cs) -->
+                        <v:SettingCard Entry="{Binding Page.E[avatar_chooser]}">
+                            <StackPanel x:Name="AvatarChooserPanel" DataContext="{Binding Avatar.Chooser}">
+                                <TextBlock x:Name="AvatarChooserIntro" Text="{Binding Intro}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="AvatarChooserWarning" Text="{Binding WarningText}" Style="{StaticResource St.Text.Warn}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Visibility="{Binding WarningText, Converter={StaticResource HasText}}"/>
+                                <ItemsControl x:Name="AvatarChoiceList" ItemsSource="{Binding Cards}" IsTabStop="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="AvatarChoiceCard" Style="{StaticResource St.Inset}" Margin="0,0,10,10" Padding="16,14"
+                                                    AutomationProperties.AutomationId="{Binding CardAutomationId}" AutomationProperties.Name="{Binding NameText}">
+                                                <DockPanel LastChildFill="True">
+                                                    <Button x:Name="AvatarChoiceSelectButton" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,12,0,0" Style="{StaticResource St.PrimaryButton}"
+                                                            Content="{Binding SelectText}" Command="{Binding SelectCommand}"
+                                                            AutomationProperties.AutomationId="{Binding SelectAutomationId}" AutomationProperties.Name="{Binding SelectAutomationName}"/>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="AvatarChoiceName" Text="{Binding NameText}" Style="{StaticResource St.Text.CardTitle}" TextWrapping="Wrap"/>
+                                                        <TextBlock x:Name="AvatarChoiceDescription" Text="{Binding DescriptionText}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                                                        <Border x:Name="AvatarChoiceAvailability" Style="{StaticResource St.TonePill}" Tag="{Binding AvailabilityTone}" HorizontalAlignment="Left">
+                                                            <TextBlock Text="{Binding AvailabilityText}" Style="{StaticResource St.PillText}" TextWrapping="Wrap" TextTrimming="None"/>
+                                                        </Border>
+                                                        <TextBlock x:Name="AvatarChoiceLicence" Text="{Binding LicenceText}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                                        <TextBlock x:Name="AvatarChoiceModelName" Text="{Binding ModelNameText}" Style="{StaticResource St.Text.Help}" TextWrapping="Wrap"
+                                                                   Visibility="{Binding ModelNameText, Converter={StaticResource HasText}}"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter TargetName="AvatarChoiceCard" Property="BorderBrush" Value="{DynamicResource St.Vaani}"/>
+                                                    <Setter TargetName="AvatarChoiceCard" Property="BorderThickness" Value="2"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <WrapPanel>
+                                    <Button x:Name="AvatarChooserRefreshButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc avatar.chooser.refresh}" Command="{Binding RefreshCommand}"
+                                            AutomationProperties.Name="{th:LiveLoc avatar.chooser.refresh}"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="AvatarChooserStatus" Text="{Binding StatusText}" Style="{StaticResource St.Text.Accent}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           Visibility="{Binding StatusText, Converter={StaticResource HasText}}" AutomationProperties.LiveSetting="Polite"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[avatar_model]}">
+                            <StackPanel DataContext="{Binding Avatar}">
+                                <TextBlock x:Name="AvatarSettingsTitle" Text="{th:LiveLoc settings.avatar.model.path}" Style="{StaticResource St.Text.Label}"/>
+                                <TextBox x:Name="AvatarPathBox" Style="{StaticResource St.Input}" MaxWidth="680" HorizontalAlignment="Stretch" Text="{Binding ModelPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"
+                                         AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.path}"/>
+                                <WrapPanel>
+                                    <Button x:Name="AvatarBrowseButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc settings.avatar.model.browse}" Command="{Binding BrowseCommand}" AutomationProperties.Name="{th:LiveLoc settings.avatar.model.browse}"/>
+                                    <Button x:Name="AvatarApplyButton" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc settings.avatar.model.apply}" Command="{Binding ApplyCommand}" AutomationProperties.Name="{th:LiveLoc settings.avatar.model.apply}"/>
+                                    <Button x:Name="AvatarClearButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc settings.avatar.model.clear}" Command="{Binding ClearCommand}" AutomationProperties.Name="{th:LiveLoc settings.avatar.model.clear}"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="AvatarModelStatusLine" Text="{Binding ModelStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding ModelStatus, Converter={StaticResource HasText}}"/>
+                                <Border Style="{StaticResource St.Inset}" Margin="0,10,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="AvatarLoadedLine" Text="{Binding LoadedText}" Style="{StaticResource St.Text}"/>
+                                        <TextBlock x:Name="AvatarAuthorLine" Text="{Binding AuthorText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding AuthorText, Converter={StaticResource HasText}}"/>
+                                        <TextBlock x:Name="AvatarLicenceLine" Text="{Binding LicenceText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding LicenceText, Converter={StaticResource HasText}}"/>
+                                        <TextBlock x:Name="AvatarAttributionLine" Text="{Binding AttributionText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding AttributionText, Converter={StaticResource HasText}}"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="AvatarFailureLine" Text="{Binding FailureText}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding FailureText, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[lipsync]}">
+                            <StackPanel DataContext="{Binding Avatar}">
+                                <TextBlock Text="{th:LiveLoc settings.avatar.latency.label}" Style="{StaticResource St.Text.Label}"/>
+                                <TextBox x:Name="AvatarLatencyBox" Style="{StaticResource St.Input}" Width="140" HorizontalAlignment="Left" Text="{Binding LatencyText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.latency}"/>
+                                <TextBlock x:Name="AvatarLatencyStatusLine" Text="{Binding LatencyStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding LatencyStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <!-- ======== Skills & Plugins (Home / search only: the rail opens the full page) ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[skills], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=skills}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Hub.Icon.Puzzle}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.skills}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[skills_library]}">
+                            <WrapPanel>
+                                <Button x:Name="OpenSkillsButton" Style="{StaticResource St.PrimaryButton}" Command="{Binding Page.NavigateCommand}" CommandParameter="skills" AutomationProperties.Name="{th:LiveLoc hub.skills.open}">
+                                    <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Hub.Icon.Puzzle}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{th:LiveLoc hub.skills.open}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </v:SettingCard>
+
+                        <!-- ======== Privacy & permissions ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[privacy], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=privacy}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Icon.Shield}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.privacy}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[level3]}">
+                            <StackPanel>
+                                <CheckBox x:Name="Level3Box" Style="{StaticResource St.Switch}" IsChecked="{Binding Level3Enabled, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.automation.level3}">
+                                    <TextBlock Text="{th:LiveLoc settings.level3.label}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                                <TextBlock x:Name="Level3NoticeLine" Text="{Binding Level3Notice}" Style="{StaticResource St.Text.Warn}" Margin="0,6,0,0" Visibility="{Binding Level3Notice, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[skills_safety]}">
+                            <DockPanel>
+                                <Button x:Name="SkillsSafetyOpenButton" DockPanel.Dock="Right" Style="{StaticResource St.Button}" Margin="12,0,0,0" Command="{Binding Page.NavigateCommand}" CommandParameter="skills"
+                                        Content="{th:LiveLoc hub.skills.open}" AutomationProperties.Name="{th:LiveLoc hub.skills.safety.open}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource Icon.Lock}" Style="{StaticResource IconPath16}" TextElement.Foreground="{DynamicResource St.Accent}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                                    <TextBlock Text="{th:LiveLoc skills.safety}" Style="{StaticResource St.Text}" MaxWidth="560"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </v:SettingCard>
+
+                        <!-- ======== Advanced / Support ======== -->
+                        <StackPanel Orientation="Horizontal" Margin="2,14,0,10" Visibility="{Binding Page.Section[support], Converter={StaticResource BoolToVis}}">
+                            <Border Width="30" Height="30" CornerRadius="9" Background="{Binding Converter={StaticResource CatBrush}, ConverterParameter=support}" TextElement.Foreground="White">
+                                <Path Data="{StaticResource Hub.Icon.Help}" Style="{StaticResource IconPath16}"/></Border>
+                            <TextBlock Text="{th:LiveLoc hub.cat.support}" Style="{StaticResource St.SectionTitle}"/>
+                        </StackPanel>
+
+                        <v:SettingCard Entry="{Binding Page.E[support_mode]}">
+                            <StackPanel DataContext="{Binding Diagnostics}">
+                                <Border x:Name="SupportModeChip" Style="{StaticResource St.TonePill}" Tag="bad" HorizontalAlignment="Left" Margin="0,0,0,10"
+                                        Visibility="{Binding SupportChipVisible, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{Binding SupportChipText}">
+                                    <TextBlock x:Name="SupportModeChipText" Text="{Binding SupportChipText}" Style="{StaticResource St.PillText}"/>
+                                </Border>
+                                <CheckBox x:Name="SupportModeBox" Style="{StaticResource St.Switch}" IsChecked="{Binding SupportModeOn, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc diag.support.label}">
+                                    <TextBlock Text="{th:LiveLoc diag.support.label}" Style="{StaticResource St.Text}"/>
+                                </CheckBox>
+                                <TextBlock x:Name="SupportModeHelp" Text="{th:LiveLoc diag.support.help}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="SupportModeStatus" Text="{Binding SupportStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding SupportStatus, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard x:Name="DiagnosticsCard" Entry="{Binding Page.E[diagnostics]}">
+                            <StackPanel DataContext="{Binding Diagnostics}">
+                                <TextBlock x:Name="DiagnosticsTitle" Text="{th:LiveLoc diag.help}" Style="{StaticResource St.Text.Help}" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="DiagnosticsUnavailable" Text="{Binding UnavailableText}" Style="{StaticResource St.Text.Warn}" Margin="0,0,0,10" Visibility="{Binding UnavailableText, Converter={StaticResource HasText}}"/>
+                                <DockPanel>
+                                    <Button x:Name="OpenLogFolderButton" DockPanel.Dock="Right" Style="{StaticResource St.Button}" Margin="12,0,0,0" Command="{Binding OpenLogFolderCommand}" AutomationProperties.Name="{th:LiveLoc diag.openfolder}">
+                                        <StackPanel Orientation="Horizontal"><Path Data="{StaticResource Icon.Folder}" Style="{StaticResource IconPath16}" Margin="0,0,8,0"/>
+                                            <TextBlock Text="{th:LiveLoc diag.openfolder}" Style="{StaticResource St.Text.Inherit}"/></StackPanel>
+                                    </Button>
+                                    <TextBlock x:Name="LogFolderLine" Text="{Binding LogFolderLine}" Style="{StaticResource St.Text}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock x:Name="LogFolderStatus" Text="{Binding FolderStatus}" Style="{StaticResource St.Text.Warn}" Margin="0,4,0,0" Visibility="{Binding FolderStatus, Converter={StaticResource HasText}}"/>
+                                <TextBlock Text="{th:LiveLoc diag.level.label}" Style="{StaticResource St.Text.Label}" Margin="0,12,0,6"/>
+                                <ComboBox x:Name="LogLevelBox" Style="{StaticResource St.Combo}" Width="280" ItemsSource="{Binding LevelOptions}" SelectedValuePath="Value"
+                                          SelectedValue="{Binding SelectedLevel, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc diag.level.label}">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="{th:LiveLoc diag.level.help}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0"/>
+                                <Border Style="{StaticResource St.Divider}"/>
+                                <WrapPanel>
+                                    <Button x:Name="ExportButton" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc diag.export}" Command="{Binding ExportCommand}" AutomationProperties.Name="{th:LiveLoc diag.export}"/>
+                                    <Button x:Name="HealthButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc diag.health}" Command="{Binding HealthCheckCommand}" AutomationProperties.Name="{th:LiveLoc diag.health}"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="ExportStatusLine" Text="{Binding ExportStatus}" Style="{StaticResource St.Text.Help}" Visibility="{Binding ExportStatus, Converter={StaticResource HasText}}"/>
+                                <Border x:Name="ExportPanel" Style="{StaticResource St.Inset}" Padding="16" Margin="0,8,0,0" Visibility="{Binding ExportPanelOpen, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{th:LiveLoc diag.export.plan.title}" Style="{StaticResource St.Text.Label}"/>
+                                        <ItemsControl x:Name="ExportPlanList" ItemsSource="{Binding PlanEntries}" IsTabStop="False">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource St.Text.Small}" Margin="0,0,16,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="ExportPlanSummary" Text="{Binding PlanSummary}" Style="{StaticResource St.Text.Help}" Margin="0,6,0,0"/>
+                                        <TextBlock x:Name="ExportAsk" Text="{th:LiveLoc diag.export.ask}" Style="{StaticResource St.Text.Warn}" Margin="0,12,0,8"/>
+                                        <CheckBox x:Name="ExportTakesBox" Style="{StaticResource St.Switch}" IsChecked="{Binding IncludeVoiceTakes, Mode=TwoWay}" IsEnabled="{Binding HasVoiceTakes}" AutomationProperties.Name="{Binding VoiceTakesLabel}">
+                                            <TextBlock Text="{Binding VoiceTakesLabel}" Style="{StaticResource St.Text}"/>
+                                        </CheckBox>
+                                        <TextBlock x:Name="ExportTakesNote" Text="{Binding VoiceTakesNote}" Style="{StaticResource St.Text.Help}" Margin="0,0,0,6" Visibility="{Binding VoiceTakesNote, Converter={StaticResource HasText}}"/>
+                                        <CheckBox x:Name="ExportTextBox" Style="{StaticResource St.Switch}" IsChecked="{Binding IncludeSupportText, Mode=TwoWay}" IsEnabled="{Binding HasSupportText}" AutomationProperties.Name="{th:LiveLoc diag.export.text}">
+                                            <TextBlock Text="{th:LiveLoc diag.export.text}" Style="{StaticResource St.Text}"/>
+                                        </CheckBox>
+                                        <TextBlock x:Name="ExportTextNote" Text="{Binding SupportTextNote}" Style="{StaticResource St.Text.Help}" Margin="0,0,0,6" Visibility="{Binding SupportTextNote, Converter={StaticResource HasText}}"/>
+                                        <WrapPanel Margin="0,12,0,0">
+                                            <Button x:Name="ExportConfirmButton" Style="{StaticResource St.PrimaryButton}" Content="{th:LiveLoc diag.export.save}" Command="{Binding ConfirmExportCommand}" AutomationProperties.Name="{th:LiveLoc diag.export.save}"/>
+                                            <Button x:Name="ExportCancelButton" Style="{StaticResource St.Button}" Content="{th:LiveLoc diag.export.cancel}" Command="{Binding CancelExportCommand}" AutomationProperties.Name="{th:LiveLoc diag.export.cancel}"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="ExportResultLine" Text="{Binding ExportResultText}" Margin="0,8,0,0" Visibility="{Binding ExportResultText, Converter={StaticResource HasText}}" AutomationProperties.LiveSetting="Assertive">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+                                            <Style.Triggers><DataTrigger Binding="{Binding ExportOk}" Value="True"><Setter Property="Foreground" Value="{DynamicResource St.OkInk}"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Border x:Name="ExportBlockedBox" Style="{StaticResource St.TonePill}" Tag="bad" CornerRadius="12" Padding="16" Margin="0,8,0,0"
+                                        Visibility="{Binding ExportBlocked, Converter={StaticResource BoolToVis}}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="{Binding BlockedTitle}">
+                                    <StackPanel>
+                                        <TextBlock x:Name="ExportBlockedTitle" Text="{Binding BlockedTitle}" FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding BlockedText}" FontSize="13" Margin="0,6,0,8"/>
+                                        <ItemsControl x:Name="ExportBlockedList" ItemsSource="{Binding Blocked}" IsTabStop="False">
+                                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Text}" FontSize="12" Margin="0,0,0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock x:Name="HealthRunning" Text="{Binding HealthRunningText}" Style="{StaticResource St.Text.Help}" Margin="0,4,0,0" Visibility="{Binding HealthRunningText, Converter={StaticResource HasText}}"/>
+                                <TextBlock x:Name="HealthSummaryLine" Text="{Binding HealthSummary}" Style="{StaticResource St.Text}" Margin="0,8,0,4" Visibility="{Binding HealthSummary, Converter={StaticResource HasText}}" AutomationProperties.LiveSetting="Polite"/>
+                                <ItemsControl x:Name="HealthList" ItemsSource="{Binding HealthRows}" IsTabStop="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource St.Inset}" Margin="0,0,0,4" Padding="12,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" Style="{StaticResource St.Text}"/>
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource St.Text.Help}" Visibility="{Binding Detail, Converter={StaticResource HasText}}"/>
+                                                        <TextBlock Text="{Binding Fix}" Style="{StaticResource St.Text}" Margin="0,2,0,0" Visibility="{Binding Fix, Converter={StaticResource HasText}}"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" Style="{StaticResource St.TonePill}" Tag="{Binding Tone}" VerticalAlignment="Top" Margin="12,0,0,0"><TextBlock Text="{Binding MarkText}" Style="{StaticResource St.PillText}"/></Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </v:SettingCard>
+
+                        <v:SettingCard Entry="{Binding Page.E[about]}">
+                            <StackPanel>
+                                <TextBox x:Name="AboutBox" Style="{StaticResource SelectableText}" Foreground="{DynamicResource St.Ink}" FontSize="15" Text="{Binding AboutText, Mode=OneWay}" AutomationProperties.Name="{th:LiveLoc settings.automation.about}"/>
+                                <TextBlock x:Name="AboutAvatarLine" Text="{Binding Avatar.AboutLine}" Style="{StaticResource St.Text}" Margin="0,12,0,0"/>
+                                <TextBlock x:Name="AboutAttributionLine" Text="{Binding Avatar.AttributionText}" Style="{StaticResource St.Text.Help}" Visibility="{Binding Avatar.AttributionText, Converter={StaticResource HasText}}"/>
+                                <TextBlock x:Name="AboutDiagnosticsLine" Text="{Binding Avatar.DiagnosticsLine}" Style="{StaticResource St.Text.Help}" Margin="0,2,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding Avatar.IsVrmLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                    <Border Style="{StaticResource St.TonePill}" Tag="vaani"><TextBlock x:Name="InterimLabel" Text="{Binding InterimAvatarLabel}" Style="{StaticResource St.PillText}"/></Border>
+                                    <TextBlock x:Name="AvatarCapability" Text="{Binding AvatarCapabilityText}" Style="{StaticResource St.Text.Help}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </v:SettingCard>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ============ Skills & Plugins page ============ -->
+                <v:SkillsPage x:Name="SkillsPane" Grid.Row="1" DataContext="{Binding Skills}"
+                              Visibility="{Binding DataContext.Page.ShowSkillsPage, RelativeSource={RelativeSource AncestorType=v:SettingsView}, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- ============ toast: "changed - undo?" (an overlay: nothing moves) ============ -->
+                <Border x:Name="Toast" Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24,0,24,24" Padding="18,10,10,10" CornerRadius="16"
+                        Background="{DynamicResource St.ToastBg}" MaxWidth="640" Visibility="{Binding Page.ToastVisible, Converter={StaticResource BoolToVis}}"
+                        AutomationProperties.AutomationId="SettingsToast" AutomationProperties.Name="{Binding Page.ToastText}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource Hub.Icon.Check}" Style="{StaticResource IconPath}" TextElement.Foreground="{DynamicResource St.ToastInk}" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="ToastText" Text="{Binding Page.ToastText}" Foreground="{DynamicResource St.ToastInk}" FontSize="14" VerticalAlignment="Center" MaxWidth="420"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <Button x:Name="ToastUndoButton" Style="{StaticResource St.LinkButton}" Foreground="{DynamicResource St.ToastAction}" Margin="12,0,0,0" Content="{Binding Page.UndoText}"
+                                Command="{Binding Page.UndoCommand}" Visibility="{Binding Page.ToastCanUndo, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{Binding Page.UndoText}"/>
+                        <Button x:Name="ToastCloseButton" Style="{StaticResource St.LinkButton}" Foreground="{DynamicResource St.ToastInk}" Margin="4,0,0,0" Command="{Binding Page.DismissToastCommand}"
+                                AutomationProperties.Name="{Binding Page.DismissText}" ToolTip="{Binding Page.DismissText}">
+                            <Path Data="{StaticResource Icon.Close}" Style="{StaticResource IconPath16}"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

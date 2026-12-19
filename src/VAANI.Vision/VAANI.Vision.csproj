@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(VaaniTargetFramework)</TargetFramework>
+    <RootNamespace>VAANI.Vision</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.Security\VAANI.Security.csproj" />
+    <ProjectReference Include="..\VAANI.Storage\VAANI.Storage.csproj" />
+    <ProjectReference Include="..\VAANI.Memory\VAANI.Memory.csproj" />
+  </ItemGroup>
+</Project>

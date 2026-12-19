@@ -1,0 +1,8 @@
+asset: base.glb
+source: C:\Users\Administrator\Downloads\base.glb
+size_bytes: 715764
+sha256: cbd0b3602614454b68cbbcc063b1bd73b642268a694e6201e2e4019baebc7e60
+date: 2026-12-12
+generator: Blender glTF I/O v4.3.47 (per the file's asset.generator)
+note: owner's asset, copied locally, no network
+copy: byte-for-byte (sha256 of source and copy verified identical at copy time)

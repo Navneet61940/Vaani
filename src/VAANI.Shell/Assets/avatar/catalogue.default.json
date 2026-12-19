@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "note": "Vaani avatar chooser, SALE EDITION (/p:VaaniSale=true). Only Vaani's own look: no model file of unknown licence and no developer path ships. A customer can add a model with a stated licence in <data root>\\avatar-catalogue.json; entries whose file states no licence are not shown in a sale build.",
+  "entries": [
+    {
+      "id": "hologram",
+      "kind": "default",
+      "nameKey": "avatar.chooser.e.hologram.name",
+      "descriptionKey": "avatar.chooser.e.hologram.desc"
+    }
+  ]
+}

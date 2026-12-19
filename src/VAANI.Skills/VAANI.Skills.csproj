@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Skills and plugins (owner 2026-12-14): import from several zips or from skill pack, a library in the profile, intent retrieval (no model
+       call), skill guidance as lower-authority data. Pure logic + file I/O inside the profile; no network, never runs a pack's scripts / hooks / MCP. -->
+  <PropertyGroup>
+    <TargetFramework>$(VaaniLibFramework)</TargetFramework>
+    <RootNamespace>VAANI.Skills</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": "audio.devices.list", "domain": "audio", "title": "Sound devices", "summary": "list speakers, headphones and microphones and their state",
+      "intents": { "en": ["list sound devices", "which speakers are connected"], "hi": ["साउंड डिवाइस दिखाओ", "कौन से स्पीकर जुड़े हैं"], "hinglish": ["sound devices dikhao", "kaun se speaker connected hain"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-PnpDevice", "-Class", "AudioEndpoint", "-PresentOnly", "|", "Select-Object", "FriendlyName,Status", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["PnpDevice module"], "source": "Get-PnpDevice (PnpDevice module help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table FriendlyName, Status" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["pactl", "list", "short", "sinks"], "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["PulseAudio or PipeWire (pipewire-pulse)"], "source": "pactl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["system_profiler", "SPAudioDataType"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "system_profiler(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "dumpsys", "audio"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android dumpsys audio", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["open Control Centre", "touch and hold the music card", "AirPlay button"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: AirPlay", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "audio.volume.get", "domain": "audio", "title": "Speaker volume", "summary": "read the speaker volume",
+      "intents": { "en": ["what is the volume", "current volume level"], "hi": ["आवाज़ कितनी है", "वॉल्यूम कितना है"], "hinglish": ["volume kitna hai", "awaaz kitni hai"] },
+      "variants": {
+        "windows11": { "method": "api", "shell": "none", "api": "vaani:get_volume", "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Windows Core Audio (IAudioEndpointVolume)", "verified": "REFERENCE_ONLY", "notes": "Windows has no built-in volume command; Vaani's own get_volume action reads it" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["pactl", "get-sink-volume", "@DEFAULT_SINK@"], "privilege": "user", "risk": "L1", "output_parse": "text", "requires": ["PulseAudio or PipeWire"], "source": "pactl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["osascript", "-e", "output volume of (get volume settings)"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "osascript(1), AppleScript Standard Additions: get volume settings", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "cmd", "media_session", "volume", "--get", "--stream", "3"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell cmd media_session", "verified": "REFERENCE_ONLY", "notes": "stream 3 = music; Android uses steps (0-15), not percent" },
+        "ios": { "method": "gui_steps", "steps": ["open Control Centre", "read the volume slider"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: volume", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "audio.volume.set", "domain": "audio", "title": "Set the volume", "summary": "set the speaker volume to a percentage",
+      "args": [ { "name": "level", "type": "int", "required": true, "min": 0, "max": 100, "hint": "0-100" } ],
+      "example_args": { "level": "40" },
+      "intents": { "en": ["set the volume", "change volume level"], "hi": ["आवाज़ सेट करो", "वॉल्यूम बदलो"], "hinglish": ["volume set karo", "awaaz kam ya zyada karo"] },
+      "variants": {
+        "windows11": { "method": "api", "shell": "none", "api": "vaani:volume_set", "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "set the earlier level again" }, "verify": { "action_id": "audio.volume.get" }, "source": "Windows Core Audio (IAudioEndpointVolume)", "verified": "REFERENCE_ONLY", "notes": "Vaani's own volume_set action" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["pactl", "set-sink-volume", "@DEFAULT_SINK@", "{{level}}%"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "set the earlier level again" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "pactl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["osascript", "-e", "set volume output volume {{level}}"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "set the earlier level again" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "osascript(1), AppleScript Standard Additions: set volume", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["press the volume buttons", "or Settings > Sound & vibration > Media volume"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "set it back" }, "verify": { "action_id": "audio.volume.get" }, "source": "Android Help: volume", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "shortcut", "shell": "shortcuts_app", "shortcut": "Set Volume", "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "set it back" }, "verify": { "action_id": "audio.volume.get" }, "source": "Apple Shortcuts User Guide: Set Volume", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "audio.mute", "domain": "audio", "title": "Mute", "summary": "mute the speakers",
+      "intents": { "en": ["mute the sound", "mute speakers"], "hi": ["आवाज़ बंद करो", "म्यूट करो"], "hinglish": ["awaaz band karo", "mute karo"] },
+      "variants": {
+        "windows11": { "method": "api", "shell": "none", "api": "vaani:volume_mute", "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.unmute" }, "verify": { "action_id": "audio.volume.get" }, "source": "Windows Core Audio (IAudioEndpointVolume)", "verified": "REFERENCE_ONLY" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "1"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.unmute" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "pactl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["osascript", "-e", "set volume output muted true"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.unmute" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "osascript(1), AppleScript Standard Additions: set volume", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "input", "keyevent", "KEYCODE_VOLUME_MUTE"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.unmute" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "Android adb shell input keyevent", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["flip the Ring/Silent switch (or press the Action button)"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.unmute" }, "verify": { "note": "the silent icon shows" }, "source": "Apple iPhone User Guide: silent mode", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "audio.unmute", "domain": "audio", "title": "Unmute", "summary": "turn the speakers back on",
+      "intents": { "en": ["unmute the sound", "turn sound back on"], "hi": ["आवाज़ वापस चालू करो", "अनम्यूट करो"], "hinglish": ["awaaz wapas chalu karo", "unmute karo"] },
+      "variants": {
+        "windows11": { "method": "api", "shell": "none", "api": "vaani:volume_unmute", "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.mute" }, "verify": { "action_id": "audio.volume.get" }, "source": "Windows Core Audio (IAudioEndpointVolume)", "verified": "REFERENCE_ONLY" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "0"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.mute" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "pactl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["osascript", "-e", "set volume output muted false"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.mute" }, "verify": { "action_id": "audio.volume.get" }, "output_parse": "none", "source": "osascript(1), AppleScript Standard Additions: set volume", "verified": "REFERENCE_ONLY" },
+        "android": { "inherit": "linux_generic", "method": "cli", "shell": "adb", "argv": ["adb", "shell", "input", "keyevent", "KEYCODE_VOLUME_UP"], "source": "Android adb shell input keyevent", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["flip the Ring/Silent switch back"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "audio.mute" }, "verify": { "note": "the silent icon is gone" }, "source": "Apple iPhone User Guide: silent mode", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "audio.service.status", "domain": "audio", "title": "Is the sound service running", "summary": "check the system sound service (Windows Audio / PipeWire / coreaudiod)",
+      "intents": { "en": ["is the audio service running", "check sound service"], "hi": ["साउंड सर्विस चल रही है क्या", "ऑडियो सर्विस जाँचो"], "hinglish": ["sound service chal rahi hai kya", "audio service check karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Service", "-Name", "Audiosrv,AudioEndpointBuilder", "|", "Format-Table", "Name,Status,StartType", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Service (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, Status, StartType for Audiosrv and AudioEndpointBuilder" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "--user", "status", "--no-pager", "pipewire", "pipewire-pulse"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "systemctl(1), PipeWire", "verified": "REFERENCE_ONLY", "notes": "older systems: pulseaudio" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "list", "com.apple.audio.coreaudiod"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "launchctl(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "the Android sound service is part of the system", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "the iOS sound service is part of the system", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "audio.service.restart", "domain": "audio", "title": "Restart the sound service", "summary": "restart the system sound service (fixes many 'no sound' cases)",
+      "intents": { "en": ["restart audio service", "restart the sound system"], "hi": ["साउंड सर्विस रीस्टार्ट करो", "ऑडियो सर्विस दोबारा शुरू करो"], "hinglish": ["sound service restart karo", "audio service dobara start karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Restart-Service", "-Name", "Audiosrv"], "privilege": "admin", "risk": "L2", "reversible": true, "undo": { "note": "a restart leaves the service as it was" }, "verify": { "action_id": "audio.service.status" }, "output_parse": "none",
+          "source": "Restart-Service (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "-WhatIf on build 26300: 'Performing the operation \"Restart-Service\" on target \"Windows Audio (Audiosrv)\"'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "--user", "restart", "pipewire", "pipewire-pulse"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "a restart leaves the service as it was" }, "verify": { "action_id": "audio.service.status" }, "output_parse": "none", "source": "systemctl(1), PipeWire", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "kickstart", "-k", "system/com.apple.audio.coreaudiod"], "privilege": "root", "risk": "L2", "reversible": true, "undo": { "note": "a restart leaves the service as it was" }, "verify": { "action_id": "audio.service.status" }, "output_parse": "none", "source": "launchctl(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["restart the phone (power.restart)"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "nothing to undo" }, "verify": { "note": "play a sound" }, "source": "Android Help", "verified": "REFERENCE_ONLY" },
+        "ios": { "inherit": "android", "source": "Apple iPhone User Guide", "verified": "REFERENCE_ONLY" }
+      }
+    }
+  ]
+}

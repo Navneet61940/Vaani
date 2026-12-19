@@ -1,0 +1,76 @@
+<UserControl x:Class="VAANI.Shell.Views.ResearchView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="Research">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Views/ViewKit.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" th:Motion.FadeInOnLoad="True">
+        <StackPanel Margin="24" MaxWidth="880">
+            <!-- page header -->
+            <Grid Margin="0,0,0,24">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Kit.IconBadge}"><Path Style="{StaticResource IconPath24}" Data="{StaticResource Icon.Research}"/></Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{th:Loc research.title}" Style="{StaticResource Text.Display}"/>
+                    <TextBlock Text="{th:Loc research.sub}" Style="{StaticResource Kit.Subtitle}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- empty state -->
+            <Border x:Name="EmptyState" Style="{StaticResource Kit.Card}" Padding="32,48">
+                <Border.Visibility>
+                    <Binding Path="IsEmpty" Converter="{StaticResource BoolToVis}"/>
+                </Border.Visibility>
+                <StackPanel HorizontalAlignment="Center" MaxWidth="480">
+                    <Border Style="{StaticResource Kit.IconBadge}" Width="72" Height="72" CornerRadius="36" Margin="0,0,0,24" HorizontalAlignment="Center" Effect="{StaticResource GlowCyan}">
+                        <Path Style="{StaticResource IconPath24}" Data="{StaticResource Icon.Research}"/>
+                    </Border>
+                    <TextBlock x:Name="EmptyTitle" Text="{th:Loc research.empty.title}" Style="{StaticResource Text.Subtitle}" TextAlignment="Center"/>
+                    <TextBlock x:Name="EmptySub" Text="{th:Loc research.empty.sub}" Style="{StaticResource Kit.Subtitle}" TextAlignment="Center" Margin="0,8,0,0"/>
+                    <Border Style="{StaticResource Kit.Inset}" Margin="0,24,0,0" Padding="16,12">
+                        <TextBlock Text="{th:Loc research.empty.hint}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Center" FontStyle="Italic"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- finished work, one card each -->
+            <ItemsControl x:Name="ItemList" ItemsSource="{Binding Items}" IsTabStop="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Kit.ItemCard}" Padding="16,16,20,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource Kit.SmallBadge}" TextElement.Foreground="{StaticResource OkBrush}">
+                                    <Path Style="{StaticResource IconPath}" Data="{StaticResource Kit.Check}"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource StatusChip}" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ElapsedText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}"/>
+                                        </Border>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource StatusChip}" Margin="12,0,0,0" VerticalAlignment="Center" BorderBrush="{StaticResource OkBrush}">
+                                            <TextBlock Text="{Binding StatusText}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                                        <Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding IsDone}" Value="True"><Setter Property="Foreground" Value="{StaticResource OkBrush}"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource Kit.CardTitle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBox Style="{StaticResource SelectableText}" Text="{Binding Summary, Mode=OneWay}" Margin="0,8,0,0" AutomationProperties.Name="Research result"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- honest limit note -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Path Style="{StaticResource IconPath16}" Data="{StaticResource Icon.Info}" TextElement.Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                <TextBlock x:Name="LimitNote" Grid.Column="1" Text="{th:Loc research.limit}" Style="{StaticResource Text.Caption}"/>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

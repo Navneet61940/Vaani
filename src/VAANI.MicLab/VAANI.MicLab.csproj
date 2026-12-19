@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Vaani Mic Lab: a separate native WPF test bench for microphone + Whisper speech-to-text (Hindi / Hinglish / English).
+       Native only (no HTML, no WebView). References VAANI.Native (mic, STT, TTS) and never VAANI.Shell. See docs/MICLAB.md. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>VaaniMicLab</AssemblyName>
+    <RootNamespace>VAANI.MicLab</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.Native\VAANI.Native.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The WPF SDK drops System.IO from implicit usings; Core/Content use File/Path/Directory. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Reference sentences (owned by ML-c): copied next to the exe and also embedded so tests can read them. -->
+    <None Include="Content\reference_sentences.json" Condition="Exists('Content\reference_sentences.json')" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Content\reference_sentences.json" Condition="Exists('Content\reference_sentences.json')" LogicalName="VAANI.MicLab.reference_sentences.json" />
+  </ItemGroup>
+</Project>

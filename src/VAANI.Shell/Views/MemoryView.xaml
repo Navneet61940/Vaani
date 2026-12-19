@@ -1,0 +1,77 @@
+<UserControl x:Class="VAANI.Shell.Views.MemoryView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="Memory">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Views/ViewKit.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" th:Motion.FadeInOnLoad="True">
+        <StackPanel Margin="24" MaxWidth="880">
+            <!-- page header -->
+            <Grid Margin="0,0,0,24">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Kit.IconBadge}"><Path Style="{StaticResource IconPath24}" Data="{StaticResource Icon.Memory}"/></Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{th:Loc memory.title}" Style="{StaticResource Text.Display}"/>
+                    <TextBlock Text="{th:Loc memory.sub}" Style="{StaticResource Kit.Subtitle}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- the saved notes could not be read: say why, in words -->
+            <Border Style="{StaticResource Kit.Inset}" Margin="0,0,0,16" BorderBrush="{StaticResource WarnBrush}"
+                    Visibility="{Binding Notice, Converter={StaticResource HasText}}">
+                <TextBlock x:Name="NoticeLine" Text="{Binding Notice}" Style="{StaticResource Kit.Warn}"/>
+            </Border>
+
+            <!-- search (owner 2026-12-17) -->
+            <TextBox x:Name="SearchBox" Margin="0,0,0,16" Padding="10,8" FontSize="{StaticResource FontBodyL}" AutomationProperties.Name="Search notes"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock x:Name="NoMatchLine" Text="{th:Loc memory.nomatch}" Style="{StaticResource Kit.Subtitle}" Margin="0,0,0,16"
+                       Visibility="{Binding NoMatch, Converter={StaticResource BoolToVis}}"/>
+
+            <!-- empty state -->
+            <Border x:Name="EmptyState" Style="{StaticResource Kit.Card}" Padding="32,48">
+                <Border.Visibility>
+                    <Binding Path="IsEmpty" Converter="{StaticResource BoolToVis}"/>
+                </Border.Visibility>
+                <StackPanel HorizontalAlignment="Center" MaxWidth="480">
+                    <Border Style="{StaticResource Kit.IconBadge}" Width="72" Height="72" CornerRadius="36" Margin="0,0,0,24" HorizontalAlignment="Center" Effect="{StaticResource GlowCyan}">
+                        <Path Style="{StaticResource IconPath24}" Data="{StaticResource Icon.Memory}"/>
+                    </Border>
+                    <TextBlock x:Name="EmptyTitle" Text="{th:Loc memory.empty.title}" Style="{StaticResource Text.Subtitle}" TextAlignment="Center"/>
+                    <TextBlock x:Name="EmptySub" Text="{th:Loc memory.empty.sub}" Style="{StaticResource Kit.Subtitle}" TextAlignment="Center" Margin="0,8,0,0"/>
+                    <Border Style="{StaticResource Kit.Inset}" Margin="0,24,0,0" Padding="16,12">
+                        <TextBlock Text="{th:Loc memory.empty.hint}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Center" FontStyle="Italic"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- notes, one card each -->
+            <ItemsControl x:Name="ItemList" ItemsSource="{Binding Items}" IsTabStop="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Kit.ItemCard}" Padding="0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Border Background="{StaticResource AccentGradientBrush}" CornerRadius="12,0,0,12"/>
+                                <DockPanel Grid.Column="1" Margin="16,16,20,16">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource StatusChip}" Margin="16,0,0,0" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding TimeText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource InkSoftBrush}"/>
+                                    </Border>
+                                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding CanChange, Converter={StaticResource BoolToVis}}">
+                                        <Button x:Name="EditBtn" Content="{th:Loc memory.edit}" Tag="{Binding}" Click="OnEdit" Padding="12,4" Margin="0,0,8,0" AutomationProperties.Name="Edit note"/>
+                                        <Button x:Name="DeleteBtn" Content="{th:Loc memory.delete}" Tag="{Binding}" Click="OnDelete" Padding="12,4" AutomationProperties.Name="Delete note"/>
+                                    </StackPanel>
+                                    <TextBox Style="{StaticResource SelectableText}" Text="{Binding Text, Mode=OneWay}" AutomationProperties.Name="Noted" FontSize="{StaticResource FontBodyL}" TextWrapping="Wrap" AcceptsReturn="False"/>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- honest note about what is stored -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Path Style="{StaticResource IconPath16}" Data="{StaticResource Icon.Shield}" TextElement.Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Top" Margin="0,1,8,0"/>
+                <TextBlock x:Name="LimitNote" Grid.Column="1" Text="{th:Loc memory.limit}" Style="{StaticResource Text.Caption}"/>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

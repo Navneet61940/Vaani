@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Native WPF shell. Own dark-glass design (docs/DESIGN_DIRECTION.md). Vaani's own UI is native: no HTML, no WebView2 in it.
+       Owner 2026-12-15 (Live Preview): the ONE exception is the right side of the Live Preview window (Views/LivePreviewWindow), where a WebView2
+       shows the PERSON's own web project (a page in the folder Vaani is changing, or the dev-server URL the person named) and reloads after each edit. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Vaani</AssemblyName>
+    <RootNamespace>VAANI.Shell</RootNamespace>
+    <ApplicationIcon>Assets\vaani.ico</ApplicationIcon>
+  </PropertyGroup>
+  <!-- 2026-12-19: Windows refused to create bin\Debug\net9.0-windows10.0.19041.0\Vaani.exe (MSB3021 "Access denied", no process holds it, ACL allows it, the same file name in any other folder is fine).
+       Visual Studio Debug builds go to bin\vsdebug instead. The program is still Vaani.exe; Release / publish paths are unchanged. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <OutputPath>bin\vsdebug\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.App\VAANI.App.csproj" />
+    <ProjectReference Include="..\VAANI.Brain\VAANI.Brain.csproj" />
+    <ProjectReference Include="..\VAANI.Render\VAANI.Render.csproj" />
+    <ProjectReference Include="..\VAANI.Native\VAANI.Native.csproj" />
+    <ProjectReference Include="..\VAANI.Wiring\VAANI.Wiring.csproj" />
+    <ProjectReference Include="..\VAANI.Diagnostics\VAANI.Diagnostics.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Silero VAD v5 (MIT): speech detector for hands-free listening; SileroVoiceActivity falls back to the loudness detector when it is missing -->
+    <None Include="..\..\tools\models\silero_vad.onnx" Link="vad\silero_vad.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\tools\models\SILERO_VAD_LICENSE.txt" Link="vad\SILERO_VAD_LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Live Preview only (see the comment above); the Evergreen WebView2 runtime of Windows 10/11 renders it -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\vaani.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Avatar chooser catalogue: Vaani's own look only (no model file ships). Read as VAANI.Shell.AvatarCatalogue.json (Presence/AvatarCatalogue.cs). -->
+    <None Remove="Assets\avatar\catalogue.default.json" />
+    <EmbeddedResource Include="Assets\avatar\catalogue.default.json" LogicalName="VAANI.Shell.AvatarCatalogue.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,616 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:th="clr-namespace:VAANI.Shell.Theme"
+                    xmlns:v="clr-namespace:VAANI.Shell.Views">
+    <!-- SU 2026-12-14: building blocks of the redesigned Settings and Skills pages. Flat, colourful, friendly (owner style rule), brand colours.
+         Every colour is a DynamicResource St.* brush from Theme/SettingsPalette.cs, so the page switches between dark and light (and the Windows
+         high-contrast colours) while it is open. Fonts: Segoe UI Variable / Segoe UI with Nirmala UI for Devanagari (UiFont). -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Vaani;component/Views/ViewKit.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <th:CategoryBrushConverter x:Key="CatBrush"/>
+    <th:IconKeyConverter x:Key="IconKey"/>
+
+    <!-- extra outline icons (24 grid, stroke) -->
+    <Geometry x:Key="Hub.Icon.Home">M4,11 L12,4 L20,11 M6,9.5 V20 H18 V9.5 M10,20 V14 H14 V20</Geometry>
+    <Geometry x:Key="Hub.Icon.Palette">M12,3 A9,9 0 1 0 12,21 C13.5,21 14,20 13.5,18.8 C13,17.6 13.8,16.5 15,16.5 H17 A4,4 0 0 0 21,12.5 C21,7.3 17,3 12,3 Z M7.5,12 H7.6 M9.5,7.5 H9.6 M14.5,7.5 H14.6 M17,11 H17.1</Geometry>
+    <Geometry x:Key="Hub.Icon.Puzzle">M10,4 A2,2 0 0 1 14,4 V6 H18 V10 H20 A2,2 0 0 1 20,14 H18 V18 H14 V16 A2,2 0 0 0 10,16 V18 H6 V14 H4 A2,2 0 0 1 4,10 H6 V6 H10 Z</Geometry>
+    <Geometry x:Key="Hub.Icon.Help">M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z M9.5,9.5 A2.5,2.5 0 1 1 13,11.8 C12.4,12.1 12,12.6 12,13.3 V14 M12,17 H12.1</Geometry>
+    <Geometry x:Key="Hub.Icon.Search">M4,11 A7,7 0 1 0 18,11 A7,7 0 1 0 4,11 Z M16,16 L21,21</Geometry>
+    <Geometry x:Key="Hub.Icon.Reset">M4,12 A8,8 0 1 0 6.3,6.3 M4,4 V8.5 H8.5</Geometry>
+    <Geometry x:Key="Hub.Icon.Upload">M12,15 V4 M7.5,8.5 L12,4 L16.5,8.5 M4,15 V19 A1,1 0 0 0 5,20 H19 A1,1 0 0 0 20,19 V15</Geometry>
+    <Geometry x:Key="Hub.Icon.Box">M4,7 L12,3 L20,7 V17 L12,21 L4,17 Z M4,7 L12,11 L20,7 M12,11 V21</Geometry>
+    <Geometry x:Key="Hub.Icon.Check">M5,12.5 L10,17.5 L19,7</Geometry>
+    <Geometry x:Key="Hub.Icon.Chevron">M6,9 L12,15 L18,9</Geometry>
+    <Geometry x:Key="Hub.Icon.Trash">M5,7 H19 M10,7 V5 H14 V7 M7,7 L8,20 H16 L17,7 M10,11 V16 M14,11 V16</Geometry>
+    <Geometry x:Key="Hub.Icon.Bulb">M9,18 H15 M10,21 H14 M12,3 A6,6 0 0 0 8,13.5 C8.8,14.3 9,15 9,16 H15 C15,15 15.2,14.3 16,13.5 A6,6 0 0 0 12,3 Z</Geometry>
+
+    <!-- focus: a 2 px ring in the page's focus colour -->
+    <Style x:Key="St.FocusRing">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" RadiusX="11" RadiusY="11" StrokeThickness="2" Stroke="{DynamicResource St.Focus}" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- text -->
+    <Style x:Key="St.Text" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="LineHeight" Value="20"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+    </Style>
+    <Style x:Key="St.Text.Inherit" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="LineHeight" Value="20"/>
+    </Style>
+    <Style x:Key="St.Text.H1" TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="LineHeight" Value="34"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="St.Text.H2" TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="LineHeight" Value="24"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="St.Text.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="LineHeight" Value="22"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="St.Text.Label" TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="LineHeight" Value="18"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="St.Text.Help" TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="LineHeight" Value="19"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.InkSoft}"/>
+    </Style>
+    <Style x:Key="St.Text.Small" TargetType="TextBlock" BasedOn="{StaticResource St.Text}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="LineHeight" Value="17"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.InkMuted}"/>
+    </Style>
+    <Style x:Key="St.Text.Warn" TargetType="TextBlock" BasedOn="{StaticResource St.Text.Help}">
+        <Setter Property="Foreground" Value="{DynamicResource St.WarnInk}"/>
+    </Style>
+    <Style x:Key="St.Text.Bad" TargetType="TextBlock" BasedOn="{StaticResource St.Text.Help}">
+        <Setter Property="Foreground" Value="{DynamicResource St.BadInk}"/>
+    </Style>
+    <Style x:Key="St.Text.Ok" TargetType="TextBlock" BasedOn="{StaticResource St.Text.Help}">
+        <Setter Property="Foreground" Value="{DynamicResource St.OkInk}"/>
+    </Style>
+    <Style x:Key="St.Text.Accent" TargetType="TextBlock" BasedOn="{StaticResource St.Text.Help}">
+        <Setter Property="Foreground" Value="{DynamicResource St.Accent}"/>
+    </Style>
+
+    <!-- surfaces -->
+    <Style x:Key="St.CardBox" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource St.Card}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+    <Style x:Key="St.Inset" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource St.Field}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="14,10"/>
+    </Style>
+    <Style x:Key="St.Divider" TargetType="Border">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource St.Border}"/>
+        <Setter Property="Margin" Value="0,16,0,14"/>
+    </Style>
+    <!-- small pill whose colours follow Tag = ok / warn / bad / info / vaani -->
+    <Style x:Key="St.TonePill" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Padding" Value="10,3"/>
+        <Setter Property="Background" Value="{DynamicResource St.InfoBg}"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource St.InfoInk}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="ok"><Setter Property="Background" Value="{DynamicResource St.OkBg}"/><Setter Property="TextElement.Foreground" Value="{DynamicResource St.OkInk}"/></Trigger>
+            <Trigger Property="Tag" Value="warn"><Setter Property="Background" Value="{DynamicResource St.WarnBg}"/><Setter Property="TextElement.Foreground" Value="{DynamicResource St.WarnInk}"/></Trigger>
+            <Trigger Property="Tag" Value="bad"><Setter Property="Background" Value="{DynamicResource St.BadBg}"/><Setter Property="TextElement.Foreground" Value="{DynamicResource St.BadInk}"/></Trigger>
+            <Trigger Property="Tag" Value="muted"><Setter Property="Background" Value="{DynamicResource St.Field}"/><Setter Property="TextElement.Foreground" Value="{DynamicResource St.InkSoft}"/></Trigger>
+            <Trigger Property="Tag" Value="vaani"><Setter Property="Background" Value="{DynamicResource St.VaaniBg}"/><Setter Property="TextElement.Foreground" Value="{DynamicResource St.Vaani}"/></Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="St.PillText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="LineHeight" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <!-- buttons -->
+    <Style x:Key="St.Button" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="Background" Value="{DynamicResource St.Field}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.BorderStrong}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,7"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Accent}"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Hover}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="St.PrimaryButton" TargetType="Button" BasedOn="{StaticResource St.Button}">
+        <Setter Property="Background" Value="{DynamicResource St.Primary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.Primary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.OnPrimary}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="St.DangerButton" TargetType="Button" BasedOn="{StaticResource St.Button}">
+        <Setter Property="Background" Value="{DynamicResource St.BadBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.BadInk}"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.BadInk}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="St.SmallButton" TargetType="Button" BasedOn="{StaticResource St.Button}">
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="Padding" Value="10,3"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Margin" Value="6,0,0,0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.Border}"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.InkSoft}"/>
+    </Style>
+    <Style x:Key="St.LinkButton" TargetType="Button" BasedOn="{StaticResource St.Button}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Accent}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="Margin" Value="0"/>
+    </Style>
+    <Style x:Key="St.SmallToggle" TargetType="ToggleButton">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.InkSoft}"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="Padding" Value="10,3"/>
+        <Setter Property="Margin" Value="6,0,0,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Chrome" Background="Transparent" BorderBrush="{DynamicResource St.Border}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Accent}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Selected}"/>
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Accent}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- filter chips (Enabled / Disabled / Has scripts / Imported by me) -->
+    <Style x:Key="St.FilterChip" TargetType="ToggleButton" BasedOn="{StaticResource St.SmallToggle}">
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="14,5"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+    </Style>
+
+    <!-- segmented choice: a row of pills, the chosen one filled -->
+    <Style x:Key="St.Segment" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="Padding" Value="16,6"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Chrome" Background="{DynamicResource St.Field}" BorderBrush="{DynamicResource St.BorderStrong}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path x:Name="Tick" Data="{StaticResource Hub.Icon.Check}" Style="{StaticResource IconPath16}" Margin="0,0,8,0" Visibility="Collapsed"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Accent}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Primary}"/>
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Primary}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource St.OnPrimary}"/>
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- FX 2026-12-14: a filter chip (ToggleButton) that looks like a segment: the OpenRouter model filters -->
+    <Style x:Key="St.Chip" TargetType="ToggleButton">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Chrome" Background="{DynamicResource St.Field}" BorderBrush="{DynamicResource St.BorderStrong}" BorderThickness="1" CornerRadius="17" Padding="{TemplateBinding Padding}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path x:Name="Tick" Data="{StaticResource Hub.Icon.Check}" Style="{StaticResource IconPath16}" Margin="0,0,6,0" Visibility="Collapsed"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Accent}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Primary}"/>
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Primary}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource St.OnPrimary}"/>
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- switches: CheckBox with the label on the left, ToggleButton track only -->
+    <Style x:Key="St.Switch" TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Border x:Name="Track" Grid.Column="1" Width="48" Height="26" CornerRadius="13" VerticalAlignment="Center" Background="{DynamicResource St.TrackOff}">
+                            <Ellipse x:Name="Knob" Width="18" Height="18" HorizontalAlignment="Left" Margin="4,0,0,0" Fill="{DynamicResource St.Knob}"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource St.Primary}"/>
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Knob" Property="Margin" Value="0,0,4,0"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="St.ToggleSwitch" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Track" Width="48" Height="26" CornerRadius="13" Background="{DynamicResource St.TrackOff}">
+                        <Ellipse x:Name="Knob" Width="18" Height="18" HorizontalAlignment="Left" Margin="4,0,0,0" Fill="{DynamicResource St.Knob}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource St.Primary}"/>
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Knob" Property="Margin" Value="0,0,4,0"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- inputs -->
+    <Style x:Key="St.Input" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource St.Primary}"/>
+        <Setter Property="Background" Value="{DynamicResource St.Field}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.BorderStrong}"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Focus}"/><Setter TargetName="Chrome" Property="BorderThickness" Value="2"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="St.KeyBox" TargetType="PasswordBox">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="Background" Value="{DynamicResource St.Field}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.BorderStrong}"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Focus}"/><Setter TargetName="Chrome" Property="BorderThickness" Value="2"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- search box: icon left, placeholder from Tag -->
+    <Style x:Key="St.SearchBox" TargetType="TextBox" BasedOn="{StaticResource St.Input}">
+        <Setter Property="MinHeight" Value="44"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="22">
+                        <Grid>
+                            <Path Data="{StaticResource Hub.Icon.Search}" Style="{StaticResource IconPath}" HorizontalAlignment="Left" Margin="16,0,0,0" TextElement.Foreground="{DynamicResource St.InkSoft}"/>
+                            <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Margin="48,0,16,0" VerticalAlignment="Center" FontSize="14" Foreground="{DynamicResource St.InkMuted}"
+                                       TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" IsHitTestVisible="False" Visibility="Collapsed"/>
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="46,0,16,0" VerticalAlignment="Center" Focusable="False"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value=""><Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Focus}"/><Setter TargetName="Chrome" Property="BorderThickness" Value="2"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- drop-down -->
+    <Style x:Key="St.ComboToggle" TargetType="ToggleButton">
+        <Setter Property="OverridesDefaultStyle" Value="True"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="ClickMode" Value="Press"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent">
+                        <Path Data="{StaticResource Hub.Icon.Chevron}" Style="{StaticResource IconPath16}" HorizontalAlignment="Right" Margin="0,0,14,0" TextElement.Foreground="{DynamicResource St.InkSoft}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="St.ComboItem" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Chrome" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Hover}"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Selected}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="St.Combo" TargetType="ComboBox">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="Background" Value="{DynamicResource St.Field}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource St.BorderStrong}"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="MinWidth" Value="200"/>
+        <Setter Property="MaxWidth" Value="420"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Padding" Value="14,0,40,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource St.ComboItem}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10"/>
+                        <ToggleButton Style="{StaticResource St.ComboToggle}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        <ContentPresenter IsHitTestVisible="False" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Border Background="{DynamicResource St.Card}" BorderBrush="{DynamicResource St.BorderStrong}" BorderThickness="1" CornerRadius="10" Padding="4" Margin="0,4,0,0"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <ScrollViewer SnapsToDevicePixels="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Accent}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource St.Focus}"/><Setter TargetName="Chrome" Property="BorderThickness" Value="2"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="St.Progress" TargetType="ProgressBar">
+        <Setter Property="Height" Value="10"/>
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="5" Background="{DynamicResource St.TrackOff}"/>
+                        <Border x:Name="PART_Indicator" CornerRadius="5" Background="{DynamicResource St.Primary}" HorizontalAlignment="Left"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- rail item: a coloured icon badge + the category name; checked = filled row. Labels hide when the page is narrow. -->
+    <Style x:Key="St.RailItem" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}"/>
+        <Setter Property="Foreground" Value="{DynamicResource St.Ink}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource St.FocusRing}"/>
+        <Setter Property="ToolTip" Value="{Binding Help}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Chrome" Background="Transparent" CornerRadius="12" Padding="8,7" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Width="34" Height="34" CornerRadius="10" Background="{Binding Id, Converter={StaticResource CatBrush}}" TextElement.Foreground="White">
+                                <Path Data="{Binding IconKey, Converter={StaticResource IconKey}}" Style="{StaticResource IconPath}"/>
+                            </Border>
+                            <TextBlock x:Name="Label" Grid.Column="1" Text="{Binding Title}" Margin="12,0,4,0" VerticalAlignment="Center" FontSize="15" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                       Foreground="{TemplateBinding Foreground}"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Hover}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource St.Selected}"/>
+                            <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=v:SettingsView}}" Value="True">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- section header inside Home / search: coloured badge + category name -->
+    <Style x:Key="St.SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource St.Text.H2}">
+        <Setter Property="Margin" Value="10,0,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- one setting card (see SettingCard.cs) -->
+    <Style TargetType="v:SettingCard">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="v:SettingCard">
+                    <Border Background="{DynamicResource St.Card}" BorderBrush="{DynamicResource St.Border}" BorderThickness="1" CornerRadius="16" Margin="0,0,0,12" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="5"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border CornerRadius="16,0,0,16" Background="{Binding Category, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CatBrush}}"/>
+                            <StackPanel Grid.Column="1" Margin="18,16,18,18">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding Entry.Title, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource St.Text.CardTitle}" Margin="0,0,10,2" VerticalAlignment="Center"/>
+                                            <Border Style="{StaticResource St.TonePill}" Tag="muted" Margin="0,0,8,2" MaxWidth="320"
+                                                    Visibility="{Binding Entry.HasValue, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="{Binding Entry.ValueText, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource St.PillText}"/>
+                                            </Border>
+                                            <Border Style="{StaticResource St.TonePill}" Tag="vaani" Margin="0,0,8,2"
+                                                    Visibility="{Binding Entry.ChangedByVaani, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}"
+                                                    AutomationProperties.LiveSetting="Polite">
+                                                <TextBlock Text="{Binding Entry.ChangedByVaaniText, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource St.PillText}"/>
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding Entry.Help, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource St.Text.Help}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                        <ToggleButton Style="{StaticResource St.SmallToggle}" IsChecked="{Binding Entry.TipOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      AutomationProperties.Name="{Binding Entry.TipLabel, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      AutomationProperties.AutomationId="{Binding Entry.TipAutomationId, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      ToolTip="{Binding Entry.TipLabel, RelativeSource={RelativeSource TemplatedParent}}">
+                                            <Path Data="{StaticResource Hub.Icon.Bulb}" Style="{StaticResource IconPath16}"/>
+                                        </ToggleButton>
+                                        <Button Style="{StaticResource St.SmallButton}" Command="{Binding Entry.ResetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Visibility="{Binding Entry.Resettable, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}"
+                                                AutomationProperties.Name="{Binding Entry.ResetLabel, RelativeSource={RelativeSource TemplatedParent}}"
+                                                AutomationProperties.AutomationId="{Binding Entry.ResetAutomationId, RelativeSource={RelativeSource TemplatedParent}}"
+                                                ToolTip="{Binding Entry.ResetLabel, RelativeSource={RelativeSource TemplatedParent}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource Hub.Icon.Reset}" Style="{StaticResource IconPath16}" Margin="0,0,6,0"/>
+                                                <TextBlock Text="{th:LiveLoc hub.reset}" Style="{StaticResource St.Text.Inherit}" FontSize="13" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Style="{StaticResource St.TonePill}" Tag="info" CornerRadius="10" Padding="12,8" Margin="0,10,0,0"
+                                        Visibility="{Binding Entry.TipOpen, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding Entry.Tip, RelativeSource={RelativeSource TemplatedParent}}" FontSize="13" LineHeight="19" TextWrapping="Wrap"/>
+                                </Border>
+                                <ContentPresenter Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

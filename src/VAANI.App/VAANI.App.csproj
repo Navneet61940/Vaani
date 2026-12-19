@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(VaaniTargetFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    <ProjectReference Include="..\VAANI.Core\VAANI.Core.csproj" />
+    <ProjectReference Include="..\VAANI.Security\VAANI.Security.csproj" />
+    <ProjectReference Include="..\VAANI.Storage\VAANI.Storage.csproj" />
+    <ProjectReference Include="..\VAANI.Memory\VAANI.Memory.csproj" />
+    <ProjectReference Include="..\VAANI.Windows\VAANI.Windows.csproj" />
+    <ProjectReference Include="..\VAANI.AI\VAANI.AI.csproj" />
+    <ProjectReference Include="..\VAANI.Connectors\VAANI.Connectors.csproj" />
+    <ProjectReference Include="..\VAANI.Voice\VAANI.Voice.csproj" />
+    <ProjectReference Include="..\VAANI.Avatar\VAANI.Avatar.csproj" />
+    <ProjectReference Include="..\VAANI.Vision\VAANI.Vision.csproj" />
+    <ProjectReference Include="..\VAANI.Agents\VAANI.Agents.csproj" />
+    <ProjectReference Include="..\VAANI.Research\VAANI.Research.csproj" />
+    <ProjectReference Include="..\VAANI.Automation\VAANI.Automation.csproj" />
+    <ProjectReference Include="..\VAANI.Brain\VAANI.Brain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": "disk.free", "domain": "disk", "title": "Free disk space", "summary": "free and total space on every drive",
+      "intents": { "en": ["how much disk space is free", "free space on my drives"], "hi": ["डिस्क में कितनी जगह खाली है", "ड्राइव की खाली जगह दिखाओ"], "hinglish": ["disk mein kitni jagah khali hai", "drive ki free space dikhao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Volume", "|", "Where-Object", "DriveLetter", "|", "Select-Object", "DriveLetter,FileSystemLabel,SizeRemaining,Size", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["Storage module"], "source": "Get-Volume (Storage module help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table DriveLetter, SizeRemaining, Size (bytes)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["df", "-h"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "df(1) (coreutils)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "inherit": "linux_generic", "shell": "zsh", "source": "df(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "df", "-h"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Android adb shell df (toybox)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "iPhone Storage"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: storage", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.list", "domain": "disk", "title": "List disks", "summary": "list the physical disks (SSD / HDD) and their size",
+      "intents": { "en": ["list my disks", "which drives are installed"], "hi": ["मेरी डिस्क की सूची दिखाओ", "कौन सी हार्ड डिस्क लगी है"], "hinglish": ["meri disks ki list dikhao", "kaun si hard disk lagi hai"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-PhysicalDisk", "|", "Select-Object", "FriendlyName,MediaType,BusType,Size", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["Storage module"], "source": "Get-PhysicalDisk (Storage module help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table FriendlyName, MediaType, Size" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["lsblk", "-o", "NAME,SIZE,TYPE,MOUNTPOINT,MODEL"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "lsblk(8) (util-linux)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["diskutil", "list"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "diskutil(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android shows no disk list without root; disk.free shows the storage", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS has one built-in storage; Settings > General > iPhone Storage shows it", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.health", "domain": "disk", "title": "Disk health", "summary": "is a disk healthy or failing",
+      "intents": { "en": ["is my disk healthy", "check hard disk health"], "hi": ["डिस्क की सेहत जाँचो", "हार्ड डिस्क ठीक है क्या"], "hinglish": ["disk health check karo", "hard disk theek hai kya"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Disk", "|", "Select-Object", "Number,FriendlyName,HealthStatus,OperationalStatus", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "requires": ["Storage module"], "source": "Get-Disk (Storage module help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Number, FriendlyName, HealthStatus, OperationalStatus" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["smartctl", "-H", "/dev/sda"], "privilege": "root", "risk": "L1", "output_parse": "text", "requires": ["smartmontools"], "source": "smartctl(8)", "verified": "REFERENCE_ONLY", "notes": "first disk only; NVMe disks are /dev/nvme0" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["diskutil", "info", "disk0"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "diskutil(8)", "verified": "REFERENCE_ONLY", "notes": "read the 'SMART Status' line" },
+        "android": { "method": "not_available", "reason": "Android shows no disk health to the owner", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows no storage health to the owner", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.large_files", "domain": "disk", "title": "Find big files", "summary": "the 20 biggest files in a folder (what fills the disk)",
+      "args": [ { "name": "folder", "type": "path", "required": true, "hint": "a folder, e.g. C:\\Users\\me\\Downloads" } ],
+      "example_args": { "folder": "C:\\Windows\\Logs" },
+      "intents": { "en": ["find large files", "what is filling my disk"], "hi": ["बड़ी फाइलें ढूँढो", "डिस्क किससे भर रही है"], "hinglish": ["badi files dhoondo", "disk kis se bhar rahi hai"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-ChildItem", "-LiteralPath", "{{folder}}", "-File", "-Recurse", "-Force", "-ErrorAction", "SilentlyContinue", "|", "Sort-Object", "Length", "-Descending", "|", "Select-Object", "-First", "20", "FullName,Length", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "300"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "timeout_s": 120, "source": "Get-ChildItem (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300 with C:\\Windows\\Logs: table FullName, Length" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["find", "{{folder}}", "-xdev", "-type", "f", "-size", "+100M"], "privilege": "user", "risk": "L1", "output_parse": "lines", "timeout_s": 120, "source": "find(1) (findutils)", "verified": "REFERENCE_ONLY", "notes": "lists files over 100 MB" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "inherit": "linux_generic", "shell": "zsh", "source": "find(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "find", "{{folder}}", "-type", "f", "-size", "+100M"], "privilege": "user", "risk": "L1", "output_parse": "lines", "timeout_s": 120, "source": "Android adb shell find (toybox)", "verified": "REFERENCE_ONLY", "notes": "e.g. /sdcard" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "iPhone Storage", "the apps are sorted by size"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: storage", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.folder_size", "domain": "disk", "title": "Size of a folder", "summary": "how much space one folder takes",
+      "args": [ { "name": "folder", "type": "path", "required": true, "hint": "a folder" } ],
+      "example_args": { "folder": "C:\\Windows\\Logs" },
+      "intents": { "en": ["how big is this folder", "folder size"], "hi": ["यह फोल्डर कितना बड़ा है", "फोल्डर का साइज़ बताओ"], "hinglish": ["yeh folder kitna bada hai", "folder ka size batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-ChildItem", "-LiteralPath", "{{folder}}", "-File", "-Recurse", "-Force", "-ErrorAction", "SilentlyContinue", "|", "Measure-Object", "-Property", "Length", "-Sum", "|", "Select-Object", "Count,Sum", "|", "Format-List", "|", "Out-String"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "timeout_s": 120, "source": "Get-ChildItem, Measure-Object (Microsoft.PowerShell help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300 with C:\\Windows\\Logs: Count / Sum lines (bytes)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["du", "-sh", "{{folder}}"], "privilege": "user", "risk": "L1", "output_parse": "text", "timeout_s": 120, "source": "du(1) (coreutils)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "inherit": "linux_generic", "shell": "zsh", "source": "du(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "du", "-sh", "{{folder}}"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell du (toybox)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows sizes per app, not per folder (Files app: Get Info on a folder)", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.temp.clean", "domain": "disk", "title": "Delete temporary files", "summary": "delete the temporary files of this user (cannot be undone)",
+      "confirm": { "en": "This deletes your temporary files for good; open programs may complain. Shall I delete them?", "hi": "इससे आपकी अस्थायी फाइलें हमेशा के लिए मिट जाएँगी। क्या मिटा दूँ?", "hinglish": "Isse aapki temporary files hamesha ke liye mit jayengi. Mita doon?" },
+      "intents": { "en": ["delete temporary files", "clean temp folder"], "hi": ["अस्थायी फाइलें मिटाओ", "टेम्प फोल्डर साफ करो"], "hinglish": ["temporary files mitao", "temp folder saaf karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Remove-Item", "-Path", "$env:TEMP\\*", "-Recurse", "-Force", "-ErrorAction", "SilentlyContinue"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "output_parse": "none",
+          "source": "Remove-Item (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "Get-Command on build 26300: supports -WhatIf; never run on this PC",
+          "notes": "Vaani's NonDestructiveGuard refuses recursive Remove-Item, so Vaani explains this one; Settings > System > Storage > Temporary files is the safe way" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemd-tmpfiles", "--clean"], "privilege": "root", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "output_parse": "none", "source": "systemd-tmpfiles(8)", "verified": "REFERENCE_ONLY", "notes": "cleans by the tmpfiles.d age rules, not everything" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "gui_steps", "steps": ["Apple menu", "Restart (macOS removes temporary files at start)"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "source": "Apple macOS User Guide: storage", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["Settings", "Storage", "Free up space"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "source": "Android Help: free up space", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "General", "iPhone Storage", "Offload Unused Apps"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "source": "Apple iPhone User Guide: storage", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.recycle.empty", "domain": "disk", "title": "Empty the recycle bin", "summary": "empty the recycle bin / trash (cannot be undone)",
+      "confirm": { "en": "Everything in the recycle bin will be gone for good. Shall I empty it?", "hi": "रीसायकल बिन की सारी चीज़ें हमेशा के लिए चली जाएँगी। क्या खाली कर दूँ?", "hinglish": "Recycle bin ki saari cheezein hamesha ke liye chali jayengi. Khali kar doon?" },
+      "intents": { "en": ["empty the recycle bin", "empty trash"], "hi": ["रीसायकल बिन खाली करो", "कचरा पेटी खाली करो"], "hinglish": ["recycle bin khali karo", "trash khali karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Clear-RecycleBin", "-Force"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "output_parse": "none",
+          "source": "Clear-RecycleBin (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "-WhatIf on build 26300: 'Performing the operation \"Clear-RecycleBin\" on target \"All of the contents of the Recycle Bin for the 'C:\\' drive\"'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["gio", "trash", "--empty"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "output_parse": "none", "requires": ["GLib gio (desktop systems)"], "source": "gio(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "gui_steps", "steps": ["Finder", "Finder menu", "Empty Trash"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "source": "Apple macOS User Guide: Trash", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["Files app", "Trash", "Delete all"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "source": "Android Help: Files by Google trash", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Photos", "Albums", "Recently Deleted", "Select", "Delete All"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "disk.free" }, "source": "Apple iPhone User Guide: delete photos", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "disk.check.scan", "domain": "disk", "title": "Scan the disk for errors", "summary": "read-only scan of the C: file system for errors",
+      "intents": { "en": ["scan disk for errors", "run chkdsk scan"], "hi": ["डिस्क में गड़बड़ी जाँचो", "चेक डिस्क चलाओ"], "hinglish": ["disk errors scan karo", "chkdsk scan chalao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["chkdsk", "C:", "/scan"], "privilege": "admin", "risk": "L1", "output_parse": "text", "timeout_s": 300, "source": "chkdsk (Windows Commands reference)", "verified": "HELP_CHECKED", "verified_evidence": "chkdsk /? on build 26300: '/scan NTFS only: Runs an online scan on the volume'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "not_available", "reason": "fsck must not run on a mounted file system; check from a rescue system", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["diskutil", "verifyVolume", "/"], "privilege": "user", "risk": "L1", "output_parse": "text", "timeout_s": 300, "source": "diskutil(8)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android checks its storage itself at start", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS checks its storage itself", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.battery.status", "domain": "power", "title": "Battery level", "summary": "battery charge and whether it is charging",
+      "intents": { "en": ["battery percentage", "how much battery is left"], "hi": ["बैटरी कितनी बची है", "बैटरी प्रतिशत बताओ"], "hinglish": ["battery kitni bachi hai", "battery percentage batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_Battery", "|", "Select-Object", "EstimatedChargeRemaining,BatteryStatus,EstimatedRunTime", "|", "Format-List", "|", "Out-String"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Win32_Battery class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300 (a desktop): empty output = no battery", "notes": "Vaani's own get_battery action answers this too" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["cat", "/sys/class/power_supply/BAT0/capacity", "/sys/class/power_supply/BAT0/status"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "Linux kernel sysfs power_supply class", "verified": "REFERENCE_ONLY", "notes": "BAT1 on some laptops" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["pmset", "-g", "batt"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "pmset(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "dumpsys", "battery"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Android dumpsys battery", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "shortcut", "shell": "shortcuts_app", "shortcut": "Get Battery Level", "privilege": "user", "risk": "L1", "source": "Apple Shortcuts User Guide: Get Battery Level", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.plan.show", "domain": "power", "title": "Current power plan", "summary": "which power plan / power mode is active",
+      "intents": { "en": ["which power plan is active", "power mode"], "hi": ["कौन सा पावर प्लान चल रहा है", "पावर मोड बताओ"], "hinglish": ["kaun sa power plan chal raha hai", "power mode batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["powercfg", "/getactivescheme"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "powercfg (Windows power options reference)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: 'Power Scheme GUID: 381b4222-... (Balanced)'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["powerprofilesctl", "get"], "privilege": "user", "risk": "L1", "output_parse": "text", "requires": ["power-profiles-daemon"], "source": "powerprofilesctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY", "notes": "servers usually use tuned-adm active" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["pmset", "-g"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "pmset(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "settings", "get", "global", "low_power"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell settings", "verified": "REFERENCE_ONLY", "notes": "1 = battery saver on" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "Battery", "Low Power Mode"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: Low Power Mode", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.plan.set", "domain": "power", "title": "Change the power plan", "summary": "switch to balanced, high performance or power saver",
+      "args": [ { "name": "plan", "type": "enum", "required": true, "values": ["SCHEME_BALANCED", "SCHEME_MIN", "SCHEME_MAX"], "hint": "SCHEME_BALANCED | SCHEME_MIN (high performance) | SCHEME_MAX (power saver)" } ],
+      "example_args": { "plan": "SCHEME_BALANCED" },
+      "intents": { "en": ["change power plan", "set high performance mode"], "hi": ["पावर प्लान बदलो", "हाई परफॉर्मेंस मोड लगाओ"], "hinglish": ["power plan badlo", "high performance mode lagao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["powercfg", "/setactive", "{{plan}}"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "action_id": "power.plan.show", "note": "set the plan that power.plan.show reported before" },
+          "verify": { "action_id": "power.plan.show" }, "output_parse": "none", "source": "powercfg (Windows power options reference: /setactive and the SCHEME_ aliases)", "verified": "HELP_CHECKED", "verified_evidence": "powercfg /? on build 26300 lists '/SETACTIVE, /S Makes a power scheme active'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "gui_steps", "steps": ["Settings", "Power", "Power Mode"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "pick the earlier mode" }, "verify": { "action_id": "power.plan.show" }, "source": "GNOME Help: power profiles", "verified": "REFERENCE_ONLY", "notes": "CLI: powerprofilesctl set balanced|performance|power-saver" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "gui_steps", "steps": ["System Settings", "Battery", "Low Power Mode"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "switch it back" }, "verify": { "action_id": "power.plan.show" }, "source": "Apple macOS User Guide: battery settings", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["Settings", "Battery", "Battery saver"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "switch it back" }, "verify": { "action_id": "power.plan.show" }, "source": "Android Help: battery saver", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "Battery", "Low Power Mode"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "switch it back" }, "verify": { "action_id": "power.plan.show" }, "source": "Apple iPhone User Guide: Low Power Mode", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.lock", "domain": "power", "title": "Lock the screen", "summary": "lock the computer (sign in again to continue)",
+      "intents": { "en": ["lock my computer", "lock the screen"], "hi": ["कंप्यूटर लॉक करो", "स्क्रीन लॉक करो"], "hinglish": ["computer lock karo", "screen lock karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["rundll32.exe", "user32.dll,LockWorkStation"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "sign in again" }, "verify": { "note": "the sign-in screen shows" }, "output_parse": "none",
+          "source": "LockWorkStation function (user32, Win32 API documentation)", "verified": "HELP_CHECKED", "verified_evidence": "rundll32.exe present in System32 on build 26300; not run (would lock this PC)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["loginctl", "lock-session"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "sign in again" }, "verify": { "note": "the lock screen shows" }, "output_parse": "none", "source": "loginctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["pmset", "displaysleepnow"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "wake and sign in" }, "verify": { "note": "the screen is off" }, "output_parse": "none", "source": "pmset(1)", "verified": "REFERENCE_ONLY", "notes": "locks when 'require password after sleep' is on; Ctrl+Cmd+Q locks directly" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "input", "keyevent", "KEYCODE_SLEEP"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "unlock the phone" }, "verify": { "note": "the screen is off" }, "output_parse": "none", "source": "Android adb shell input keyevent", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "shortcut", "shell": "shortcuts_app", "shortcut": "Lock Screen", "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "unlock the phone" }, "verify": { "note": "the screen is locked" }, "source": "Apple Shortcuts User Guide: Lock Screen", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.sleep", "domain": "power", "title": "Sleep", "summary": "put the computer to sleep",
+      "intents": { "en": ["put the computer to sleep", "sleep mode"], "hi": ["कंप्यूटर को स्लीप में डालो", "स्लीप मोड करो"], "hinglish": ["computer ko sleep mein dalo", "sleep mode karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "press a key or the power button" }, "verify": { "note": "the PC wakes to the sign-in screen" }, "output_parse": "none",
+          "source": "SetSuspendState function (powrprof, Win32 API documentation)", "verified": "HELP_CHECKED", "verified_evidence": "rundll32.exe present on build 26300; not run (would suspend this PC)", "notes": "when hibernation is on this hibernates instead of sleeping" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "suspend"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "press a key or the power button" }, "verify": { "note": "the computer wakes" }, "output_parse": "none", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["pmset", "sleepnow"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "press a key" }, "verify": { "note": "the Mac wakes" }, "output_parse": "none", "source": "pmset(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["press the power button once"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "press it again" }, "verify": { "note": "the screen is off" }, "source": "Android Help", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["press the side button once"], "privilege": "user", "risk": "L2", "reversible": true, "undo": { "note": "press it again" }, "verify": { "note": "the screen is off" }, "source": "Apple iPhone User Guide", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.restart", "domain": "power", "title": "Restart", "summary": "restart the computer in 60 seconds (unsaved work is lost)",
+      "confirm": { "en": "The computer will restart in 60 seconds and unsaved work is lost. Shall I restart it?", "hi": "कंप्यूटर 60 सेकंड में रीस्टार्ट होगा, बिना सेव किया काम चला जाएगा। क्या रीस्टार्ट कर दूँ?", "hinglish": "Computer 60 second mein restart hoga, bina save kiya kaam chala jayega. Restart kar doon?" },
+      "intents": { "en": ["restart the computer", "reboot"], "hi": ["कंप्यूटर रीस्टार्ट करो", "दोबारा चालू करो"], "hinglish": ["computer restart karo", "reboot karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["shutdown", "/r", "/t", "60"], "privilege": "user", "risk": "L3", "irreversible": true, "undo": { "argv": ["shutdown", "/a"], "note": "only within the 60 seconds" }, "verify": { "action_id": "sys.uptime" }, "output_parse": "none",
+          "source": "shutdown (Windows Commands reference)", "verified": "HELP_CHECKED", "verified_evidence": "shutdown /? on build 26300 lists /r, /a and /t" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["shutdown", "-r", "+1"], "privilege": "root", "risk": "L3", "irreversible": true, "undo": { "argv": ["shutdown", "-c"], "note": "only within the minute" }, "verify": { "action_id": "sys.uptime" }, "output_parse": "none", "source": "shutdown(8) (systemd)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["shutdown", "-r", "+1"], "privilege": "root", "risk": "L3", "irreversible": true, "verify": { "action_id": "sys.uptime" }, "output_parse": "none", "source": "shutdown(8) (macOS)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "reboot"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "sys.uptime" }, "output_parse": "none", "source": "Android Debug Bridge: adb reboot", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["press side button + a volume button", "slide to power off", "press the side button to start"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "note": "the phone starts again" }, "source": "Apple iPhone User Guide: restart", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "power.shutdown", "domain": "power", "title": "Shut down", "summary": "turn the computer off in 60 seconds (unsaved work is lost)",
+      "confirm": { "en": "The computer will turn off in 60 seconds and unsaved work is lost. Shall I shut it down?", "hi": "कंप्यूटर 60 सेकंड में बंद होगा, बिना सेव किया काम चला जाएगा। क्या बंद कर दूँ?", "hinglish": "Computer 60 second mein band hoga, bina save kiya kaam chala jayega. Band kar doon?" },
+      "intents": { "en": ["shut down the computer", "turn off the pc"], "hi": ["कंप्यूटर बंद करो", "पीसी शटडाउन करो"], "hinglish": ["computer band karo", "pc shutdown karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "none", "argv": ["shutdown", "/s", "/t", "60"], "privilege": "user", "risk": "L3", "irreversible": true, "undo": { "argv": ["shutdown", "/a"], "note": "only within the 60 seconds" }, "verify": { "note": "the computer is off" }, "output_parse": "none",
+          "source": "shutdown (Windows Commands reference)", "verified": "HELP_CHECKED", "verified_evidence": "shutdown /? on build 26300 lists /s, /a and /t" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["shutdown", "-h", "+1"], "privilege": "root", "risk": "L3", "irreversible": true, "undo": { "argv": ["shutdown", "-c"], "note": "only within the minute" }, "verify": { "note": "the computer is off" }, "output_parse": "none", "source": "shutdown(8) (systemd)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["shutdown", "-h", "+1"], "privilege": "root", "risk": "L3", "irreversible": true, "verify": { "note": "the Mac is off" }, "output_parse": "none", "source": "shutdown(8) (macOS)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "reboot", "-p"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "note": "the phone is off" }, "output_parse": "none", "source": "Android adb shell reboot", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["press side button + a volume button", "slide to power off"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "note": "the phone is off" }, "source": "Apple iPhone User Guide: turn off", "verified": "REFERENCE_ONLY" }
+      }
+    }
+  ]
+}

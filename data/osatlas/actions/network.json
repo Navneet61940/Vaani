@@ -1,0 +1,3320 @@
+{
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": "net.ip.show",
+      "domain": "network",
+      "title": "Show my IP address",
+      "summary": "show this device's IP addresses",
+      "intents": {
+        "en": [
+          "show my ip address",
+          "what is my ip"
+        ],
+        "hi": [
+          "मेरा आईपी एड्रेस दिखाओ",
+          "आईपी पता क्या है"
+        ],
+        "hinglish": [
+          "mera ip address dikhao",
+          "ip address batao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-NetIPAddress",
+            "-AddressFamily",
+            "IPv4",
+            "|",
+            "Select-Object",
+            "InterfaceAlias,IPAddress,PrefixLength",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "requires": [
+            "NetTCPIP module"
+          ],
+          "since": "Windows 8",
+          "source": "Get-NetIPAddress (NetTCPIP module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: table InterfaceAlias, IPAddress, PrefixLength"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY",
+          "notes": "same cmdlet as Windows 11; not run on a Windows 10 machine"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "ip",
+            "-brief",
+            "address",
+            "show"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "requires": [
+            "iproute2"
+          ],
+          "source": "ip-address(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "ifconfig"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "source": "ifconfig(8)",
+          "verified": "REFERENCE_ONLY",
+          "notes": "look for 'inet' lines"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "ip",
+            "addr"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "requires": [
+            "USB debugging on",
+            "adb on the computer"
+          ],
+          "source": "Android adb shell ip (toybox)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi",
+            "tap (i) next to the connected network",
+            "read IP Address"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "source": "Apple iPhone User Guide: Wi-Fi settings",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.adapter.list",
+      "domain": "network",
+      "title": "List network adapters",
+      "summary": "list network adapters and whether they are connected",
+      "intents": {
+        "en": [
+          "list network adapters",
+          "is my network adapter connected"
+        ],
+        "hi": [
+          "नेटवर्क एडॉप्टर की सूची दिखाओ",
+          "नेटवर्क कार्ड जुड़ा है या नहीं"
+        ],
+        "hinglish": [
+          "network adapter list dikhao",
+          "network card connected hai kya"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-NetAdapter",
+            "|",
+            "Select-Object",
+            "Name,InterfaceDescription,Status,LinkSpeed",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "requires": [
+            "NetAdapter module"
+          ],
+          "since": "Windows 8",
+          "source": "Get-NetAdapter (NetAdapter module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: table Name, InterfaceDescription, Status, LinkSpeed"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "ip",
+            "-brief",
+            "link",
+            "show"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "requires": [
+            "iproute2"
+          ],
+          "source": "ip-link(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "networksetup",
+            "-listallhardwareports"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "source": "networksetup(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "ip",
+            "link"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "requires": [
+            "USB debugging on"
+          ],
+          "source": "Android adb shell ip (toybox)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi / Mobile Data"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "source": "Apple iPhone User Guide",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.wifi.list",
+      "domain": "network",
+      "title": "List Wi-Fi networks",
+      "summary": "list the Wi-Fi networks in range",
+      "intents": {
+        "en": [
+          "list wifi networks",
+          "which wifi networks are available"
+        ],
+        "hi": [
+          "आसपास के वाईफाई नेटवर्क दिखाओ",
+          "कौन से वाईफाई उपलब्ध हैं"
+        ],
+        "hinglish": [
+          "wifi networks list dikhao",
+          "kaun se wifi available hain"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "wlan",
+            "show",
+            "networks"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "requires": [
+            "a Wi-Fi adapter",
+            "location access for desktop apps (Windows 11 24H2 and later)"
+          ],
+          "source": "netsh wlan (Netsh Commands for WLAN)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: 'Interface name : Wi-Fi' then SSID blocks"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "nmcli",
+            "device",
+            "wifi",
+            "list"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "requires": [
+            "NetworkManager"
+          ],
+          "source": "nmcli(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "system_profiler",
+            "SPAirPortDataType"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "source": "system_profiler(8)",
+          "verified": "REFERENCE_ONLY",
+          "notes": "the old 'airport -s' tool was removed in macOS 14.4"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "cmd",
+            "wifi",
+            "list-scan-results"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "since": "Android 11",
+          "requires": [
+            "USB debugging on"
+          ],
+          "source": "Android adb shell cmd wifi",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi",
+            "the list under Networks"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "source": "Apple iPhone User Guide: Wi-Fi",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.wifi.status",
+      "domain": "network",
+      "title": "Current Wi-Fi connection",
+      "summary": "which Wi-Fi I am on, signal strength and speed",
+      "intents": {
+        "en": [
+          "which wifi am i connected to",
+          "wifi signal strength"
+        ],
+        "hi": [
+          "मैं किस वाईफाई से जुड़ा हूँ",
+          "वाईफाई सिग्नल कितना है"
+        ],
+        "hinglish": [
+          "kis wifi se connected hoon",
+          "wifi signal kitna hai"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "wlan",
+            "show",
+            "interfaces"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "requires": [
+            "a Wi-Fi adapter"
+          ],
+          "source": "netsh wlan (Netsh Commands for WLAN)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: 'There is 1 interface on the system:' then Name / State / SSID / Signal lines"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "nmcli",
+            "-t",
+            "-f",
+            "ACTIVE,SSID,SIGNAL,RATE",
+            "device",
+            "wifi"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "requires": [
+            "NetworkManager"
+          ],
+          "source": "nmcli(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "networksetup",
+            "-getairportnetwork",
+            "en0"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "source": "networksetup(8)",
+          "verified": "REFERENCE_ONLY",
+          "notes": "en0 is the Wi-Fi port on most Macs; networksetup -listallhardwareports shows it"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "cmd",
+            "wifi",
+            "status"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "since": "Android 11",
+          "requires": [
+            "USB debugging on"
+          ],
+          "source": "Android adb shell cmd wifi",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi",
+            "the network with the tick"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "source": "Apple iPhone User Guide: Wi-Fi",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.ping",
+      "domain": "network",
+      "title": "Ping a host",
+      "summary": "check whether a host answers on the network",
+      "args": [
+        {
+          "name": "host",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.:-]{0,252}$",
+          "hint": "a host name or IP, e.g. 1.1.1.1"
+        }
+      ],
+      "example_args": {
+        "host": "127.0.0.1"
+      },
+      "intents": {
+        "en": [
+          "ping a website",
+          "is the server reachable"
+        ],
+        "hi": [
+          "पिंग करके देखो",
+          "सर्वर तक पहुँच है क्या"
+        ],
+        "hinglish": [
+          "ping karke dekho",
+          "server reachable hai kya"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Test-Connection",
+            "-ComputerName",
+            "{{host}}",
+            "-Count",
+            "4",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "Test-Connection (Microsoft.PowerShell.Management help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300 with 127.0.0.1: table Source, Destination, IPV4Address, Bytes, Time(ms)"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "ping",
+            "-c",
+            "4",
+            "{{host}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "source": "ping(8) (iputils)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "inherit": "linux_generic",
+          "shell": "zsh",
+          "source": "ping(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "ping",
+            "-c",
+            "4",
+            "{{host}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "requires": [
+            "USB debugging on"
+          ],
+          "source": "Android adb shell ping",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "iOS has no ping tool for the owner; a network utility app from the App Store can ping",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.dns.lookup",
+      "domain": "network",
+      "title": "Look up a name (DNS)",
+      "summary": "find the IP address of a web name (DNS lookup)",
+      "args": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$",
+          "hint": "a host name, e.g. example.com"
+        }
+      ],
+      "example_args": {
+        "name": "localhost"
+      },
+      "intents": {
+        "en": [
+          "dns lookup",
+          "resolve a domain name"
+        ],
+        "hi": [
+          "डीएनएस जाँच करो",
+          "डोमेन का आईपी खोजो"
+        ],
+        "hinglish": [
+          "dns check karo",
+          "domain ka ip nikalo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Resolve-DnsName",
+            "-Name",
+            "{{name}}",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "requires": [
+            "DnsClient module"
+          ],
+          "source": "Resolve-DnsName (DnsClient module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300 with localhost: table Name, Type, TTL, Section, IPAddress"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "getent",
+            "hosts",
+            "{{name}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "source": "getent(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "dscacheutil",
+            "-q",
+            "host",
+            "-a",
+            "name",
+            "{{name}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "source": "dscacheutil(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "the Android shell has no DNS lookup tool; net.ping shows the resolved address",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "iOS has no DNS tool for the owner",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.dns.flush",
+      "domain": "network",
+      "title": "Clear the DNS cache",
+      "summary": "clear the stored DNS answers so names are looked up again",
+      "intents": {
+        "en": [
+          "flush dns",
+          "clear dns cache"
+        ],
+        "hi": [
+          "डीएनएस कैश साफ करो",
+          "डीएनएस फ्लश करो"
+        ],
+        "hinglish": [
+          "dns cache clear karo",
+          "dns flush karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Clear-DnsClientCache"
+          ],
+          "privilege": "admin",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo: the cache fills again by itself"
+          },
+          "verify": {
+            "action_id": "net.dns.lookup"
+          },
+          "output_parse": "none",
+          "requires": [
+            "DnsClient module"
+          ],
+          "source": "Clear-DnsClientCache (DnsClient module help)",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "-WhatIf on build 26300: 'The specified name resolution records cached on this machine will be removed'"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "resolvectl",
+            "flush-caches"
+          ],
+          "privilege": "root",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "argv": [
+              "resolvectl",
+              "statistics"
+            ]
+          },
+          "output_parse": "none",
+          "requires": [
+            "systemd-resolved running"
+          ],
+          "source": "resolvectl(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY",
+          "notes": "CentOS does not run systemd-resolved by default; then there is no local cache to clear"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "dscacheutil",
+            "-flushcache"
+          ],
+          "privilege": "root",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "action_id": "net.dns.lookup"
+          },
+          "output_parse": "none",
+          "source": "dscacheutil(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "gui_steps",
+          "steps": [
+            "turn Airplane mode on",
+            "wait 5 seconds",
+            "turn Airplane mode off"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "action_id": "net.ping"
+          },
+          "source": "Android Help: Airplane mode",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "inherit": "android",
+          "source": "Apple iPhone User Guide: Airplane mode",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.route.show",
+      "domain": "network",
+      "title": "Show the default gateway",
+      "summary": "show the route to the internet (default gateway)",
+      "intents": {
+        "en": [
+          "show default gateway",
+          "show routing table"
+        ],
+        "hi": [
+          "डिफ़ॉल्ट गेटवे दिखाओ",
+          "राउटिंग टेबल दिखाओ"
+        ],
+        "hinglish": [
+          "default gateway dikhao",
+          "routing table dikhao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-NetRoute",
+            "-DestinationPrefix",
+            "0.0.0.0/0",
+            "|",
+            "Select-Object",
+            "NextHop,InterfaceAlias,RouteMetric",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "Get-NetRoute (NetTCPIP module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: table NextHop, InterfaceAlias"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "ip",
+            "route",
+            "show"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "source": "ip-route(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "netstat",
+            "-rn"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "netstat(1)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "ip",
+            "route"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "source": "Android adb shell ip (toybox)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi",
+            "tap (i)",
+            "read Router"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "source": "Apple iPhone User Guide: Wi-Fi",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.ports.listening",
+      "domain": "network",
+      "title": "Open (listening) ports",
+      "summary": "list the ports this device listens on and which process owns them",
+      "intents": {
+        "en": [
+          "show listening ports",
+          "which ports are open"
+        ],
+        "hi": [
+          "कौन से पोर्ट खुले हैं",
+          "लिसनिंग पोर्ट दिखाओ"
+        ],
+        "hinglish": [
+          "kaun se port open hain",
+          "listening ports dikhao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-NetTCPConnection",
+            "-State",
+            "Listen",
+            "|",
+            "Select-Object",
+            "LocalAddress,LocalPort,OwningProcess",
+            "|",
+            "Sort-Object",
+            "LocalPort",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "Get-NetTCPConnection (NetTCPIP module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: table LocalAddress, LocalPort, OwningProcess"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "ss",
+            "-tln"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "ss(8)",
+          "verified": "REFERENCE_ONLY",
+          "notes": "process names need root (ss -tlnp)"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "lsof",
+            "-nP",
+            "-iTCP",
+            "-sTCP:LISTEN"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "lsof(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "netstat",
+            "-tln"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "table",
+          "source": "Android adb shell netstat (toybox)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "iOS shows no port list to the owner",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.traceroute",
+      "domain": "network",
+      "title": "Trace the route to a host",
+      "summary": "show each hop on the way to a host (where the connection breaks)",
+      "args": [
+        {
+          "name": "host",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.:-]{0,252}$",
+          "hint": "a host name or IP"
+        }
+      ],
+      "example_args": {
+        "host": "127.0.0.1"
+      },
+      "intents": {
+        "en": [
+          "traceroute",
+          "where does the connection break"
+        ],
+        "hi": [
+          "ट्रेसरूट चलाओ",
+          "कनेक्शन कहाँ टूट रहा है"
+        ],
+        "hinglish": [
+          "traceroute chalao",
+          "connection kahan toot raha hai"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "tracert",
+            "-d",
+            "-h",
+            "20",
+            "{{host}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "timeout_s": 120,
+          "source": "tracert (Windows Commands reference)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300 with 127.0.0.1: 'Tracing route to 127.0.0.1 over a maximum of 20 hops' then hop lines"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "tracepath",
+            "{{host}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "timeout_s": 120,
+          "requires": [
+            "iputils"
+          ],
+          "source": "tracepath(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "traceroute",
+            "{{host}}"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "timeout_s": 120,
+          "source": "traceroute(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "the Android shell has no traceroute on most phones",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "iOS has no traceroute for the owner",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.proxy.show",
+      "domain": "network",
+      "title": "Show proxy settings",
+      "summary": "show whether a proxy is set (a wrong proxy blocks the internet)",
+      "intents": {
+        "en": [
+          "show proxy settings",
+          "is a proxy set"
+        ],
+        "hi": [
+          "प्रॉक्सी सेटिंग दिखाओ",
+          "प्रॉक्सी लगा है क्या"
+        ],
+        "hinglish": [
+          "proxy setting dikhao",
+          "proxy laga hai kya"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "winhttp",
+            "show",
+            "proxy"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "source": "netsh winhttp (Netsh Commands for WinHTTP)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-14 on build 26300: 'Current WinHTTP proxy settings:' then 'Direct access (no proxy server).'",
+          "notes": "browsers may use the per-user proxy in Settings > Network & internet > Proxy"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "cli",
+          "shell": "bash",
+          "argv": [
+            "env",
+            "|",
+            "grep",
+            "-i",
+            "proxy"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "lines",
+          "source": "env(1), grep(1)",
+          "verified": "REFERENCE_ONLY",
+          "notes": "no output = no proxy variables"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "scutil",
+            "--proxy"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "key_value",
+          "source": "scutil(8)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "cli",
+          "shell": "adb",
+          "argv": [
+            "adb",
+            "shell",
+            "settings",
+            "get",
+            "global",
+            "http_proxy"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "output_parse": "text",
+          "source": "Android adb shell settings",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi",
+            "tap (i)",
+            "Configure Proxy"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "source": "Apple iPhone User Guide: Wi-Fi",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.ip.renew",
+      "domain": "network",
+      "title": "Get a new IP address",
+      "summary": "ask the router for a fresh IP address (DHCP renew)",
+      "intents": {
+        "en": [
+          "renew ip address",
+          "get a new ip"
+        ],
+        "hi": [
+          "नया आईपी लो",
+          "आईपी रिन्यू करो"
+        ],
+        "hinglish": [
+          "naya ip lo",
+          "ip renew karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "ipconfig",
+            "/renew"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo: the new lease simply replaces the old one"
+          },
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "text",
+          "timeout_s": 60,
+          "source": "ipconfig (Windows Commands reference)",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "ipconfig /? on build 26300 lists /renew"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Network",
+            "turn the connection off",
+            "turn it on again"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "source": "GNOME Help: Network",
+          "verified": "REFERENCE_ONLY",
+          "notes": "on a server: nmcli connection up <name> (as root)"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "cli",
+          "shell": "zsh",
+          "argv": [
+            "ipconfig",
+            "set",
+            "en0",
+            "DHCP"
+          ],
+          "privilege": "root",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "none",
+          "source": "ipconfig(8) (macOS)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Network & internet",
+            "Wi-Fi",
+            "turn Wi-Fi off and on"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "source": "Android Help: Wi-Fi",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "Wi-Fi",
+            "tap (i)",
+            "Renew Lease"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo"
+          },
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "source": "Apple iPhone User Guide: Wi-Fi",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.winsock.reset",
+      "domain": "network",
+      "title": "Reset the network stack",
+      "summary": "reset Windows network settings (Winsock); needs a restart",
+      "confirm": {
+        "en": "This resets the Windows network settings and needs a restart. Shall I do it?",
+        "hi": "इससे Windows की नेटवर्क सेटिंग रीसेट होगी और रीस्टार्ट करना होगा। क्या कर दूँ?",
+        "hinglish": "Isse Windows ki network settings reset hongi aur restart karna padega. Kar doon?"
+      },
+      "intents": {
+        "en": [
+          "reset network stack",
+          "winsock reset"
+        ],
+        "hi": [
+          "नेटवर्क रीसेट करो",
+          "विनसॉक रीसेट करो"
+        ],
+        "hinglish": [
+          "network reset karo",
+          "winsock reset karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "winsock",
+            "reset"
+          ],
+          "privilege": "admin",
+          "risk": "L3",
+          "irreversible": true,
+          "verify": {
+            "action_id": "net.ping"
+          },
+          "output_parse": "text",
+          "source": "netsh winsock (Netsh Commands for Winsock)",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "netsh winsock /? on build 26300 lists 'reset - Resets the Winsock Catalog to a clean state.'",
+          "notes": "VPN and some security software must be reinstalled afterwards"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "Linux has no Winsock catalogue; restarting NetworkManager is the nearest step (services)",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "macOS has no network stack reset command; remove and re-add the service in System Settings > Network",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "System",
+            "Reset options",
+            "Reset Wi-Fi, mobile & Bluetooth"
+          ],
+          "privilege": "device_owner",
+          "risk": "L3",
+          "irreversible": true,
+          "verify": {
+            "action_id": "net.ping"
+          },
+          "source": "Android Help: reset network settings",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "gui_steps",
+          "steps": [
+            "Settings",
+            "General",
+            "Transfer or Reset iPhone",
+            "Reset",
+            "Reset Network Settings"
+          ],
+          "privilege": "device_owner",
+          "risk": "L3",
+          "irreversible": true,
+          "verify": {
+            "note": "join Wi-Fi again and open a website"
+          },
+          "source": "Apple iPhone User Guide: reset settings",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.firewall.status",
+      "domain": "network",
+      "title": "Firewall status",
+      "summary": "show whether the Windows firewall is on for each network profile",
+      "intents": {
+        "en": [
+          "firewall status",
+          "is the firewall on"
+        ],
+        "hi": [
+          "फ़ायरवॉल की स्थिति",
+          "फ़ायरवॉल स्टेटस"
+        ],
+        "hinglish": [
+          "firewall ka status",
+          "firewall status batao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-NetFirewallProfile",
+            "|",
+            "Select-Object",
+            "Name,Enabled",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "table",
+          "source": "Get-NetFirewallProfile (NetSecurity module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-17 on build 26300 with osatlas verify-local: exit 0, output shape ok"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.hosts.show",
+      "domain": "network",
+      "title": "Show the hosts file",
+      "summary": "list the lines of the Windows hosts file that are not comments",
+      "intents": {
+        "en": [
+          "show hosts file"
+        ],
+        "hi": [
+          "होस्ट्स फ़ाइल दिखाओ"
+        ],
+        "hinglish": [
+          "hosts file dikhao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-Content",
+            "$env:SystemRoot\\System32\\drivers\\etc\\hosts",
+            "|",
+            "Where-Object",
+            "{ $_ -notmatch '^\\s*#' -and $_.Trim() }",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "text",
+          "source": "Get-Content help",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-17 on build 26300 with osatlas verify-local: exit 0, output shape ok"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.smb.shares",
+      "domain": "network",
+      "title": "Shares on this PC",
+      "summary": "list the folders this PC shares on the network",
+      "intents": {
+        "en": [
+          "list shares",
+          "what do i share"
+        ],
+        "hi": [
+          "शेयर की सूची"
+        ],
+        "hinglish": [
+          "shares dikhao",
+          "kya share kiya hai"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-SmbShare",
+            "|",
+            "Format-Table",
+            "Name,Path,Description",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "table",
+          "source": "Get-SmbShare (SmbShare module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-17 on build 26300 with osatlas verify-local: exit 0, output shape ok"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.smb.connections",
+      "domain": "network",
+      "title": "Network folders in use",
+      "summary": "list the network shares this PC is connected to right now",
+      "intents": {
+        "en": [
+          "list smb connections",
+          "connected shares"
+        ],
+        "hi": [
+          "जुड़े हुए शेयर"
+        ],
+        "hinglish": [
+          "connected shares dikhao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-SmbConnection",
+            "|",
+            "Format-Table",
+            "ServerName,ShareName,UserName",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "table",
+          "source": "Get-SmbConnection (SmbShare module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-17 on build 26300 with osatlas verify-local: exit 0, output shape ok"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.tcp.connections",
+      "domain": "network",
+      "title": "Active connections",
+      "summary": "list the open outgoing network connections (first 40)",
+      "intents": {
+        "en": [
+          "active connections",
+          "who am i connected to"
+        ],
+        "hi": [
+          "चालू कनेक्शन"
+        ],
+        "hinglish": [
+          "active connections dikhao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "powershell",
+          "argv": [
+            "Get-NetTCPConnection",
+            "-State",
+            "Established",
+            "|",
+            "Select-Object",
+            "-First",
+            "40",
+            "LocalPort,RemoteAddress,RemotePort,OwningProcess",
+            "|",
+            "Format-Table",
+            "-AutoSize",
+            "|",
+            "Out-String",
+            "-Width",
+            "200"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "verify": {
+            "action_id": "net.ip.show"
+          },
+          "output_parse": "table",
+          "source": "Get-NetTCPConnection (NetTCPIP module help)",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-17 on build 26300 with osatlas verify-local: exit 0, output shape ok"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.wifi.profiles",
+      "domain": "network",
+      "title": "Remembered Wi-Fi profiles",
+      "summary": "names of the profiles this PC remembers for joining (never passwords)",
+      "intents": {
+        "en": [
+          "remembered wifi profiles",
+          "saved wifi profiles"
+        ],
+        "hi": [
+          "सेव किए वाई-फाई प्रोफ़ाइल"
+        ],
+        "hinglish": [
+          "saved wifi profiles dikhao",
+          "yaad rakhe wifi profile"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "wlan",
+            "show",
+            "profiles"
+          ],
+          "privilege": "user",
+          "risk": "L1",
+          "verify": {
+            "action_id": "net.wifi.status"
+          },
+          "output_parse": "text",
+          "source": "netsh wlan show profiles",
+          "verified": "VERIFIED_LOCAL",
+          "verified_evidence": "ran 2026-12-17 on build 26300 with osatlas verify-local: exit 0, output shape ok"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.wifi.connect",
+      "domain": "network",
+      "title": "Connect to a saved Wi-Fi",
+      "summary": "join a Wi-Fi profile this PC already remembers (Vaani never types a password)",
+      "args": [
+        {
+          "name": "ssid",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,31}$",
+          "hint": "the Wi-Fi name, e.g. OfficeWiFi"
+        }
+      ],
+      "example_args": {
+        "ssid": "OfficeWiFi"
+      },
+      "intents": {
+        "en": [
+          "connect to wifi",
+          "join wifi"
+        ],
+        "hi": [
+          "वाई-फाई से जुड़ो"
+        ],
+        "hinglish": [
+          "wifi se connect karo",
+          "is wifi par jao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "wlan",
+            "connect",
+            "name",
+            "=",
+            "{{ssid}}"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "connect to the previous network again, or run the disconnect action",
+            "action_id": "net.wifi.disconnect"
+          },
+          "verify": {
+            "action_id": "net.wifi.status"
+          },
+          "output_parse": "text",
+          "source": "netsh wlan connect",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "needs a saved profile"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.wifi.disconnect",
+      "domain": "network",
+      "title": "Disconnect Wi-Fi",
+      "summary": "disconnect from the current Wi-Fi network",
+      "confirm": {
+        "en": "This disconnects Wi-Fi, so Vaani may lose the internet too. Shall I do it?",
+        "hi": "इससे वाई-फाई कट जाएगा और वाणी का इंटरनेट भी जा सकता है। क्या कर दूँ?",
+        "hinglish": "Isse Wi-Fi kat jayega aur Vaani ka internet bhi ja sakta hai. Kar doon?"
+      },
+      "intents": {
+        "en": [
+          "disconnect wifi"
+        ],
+        "hi": [
+          "वाई-फाई डिस्कनेक्ट करो"
+        ],
+        "hinglish": [
+          "wifi disconnect karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "wlan",
+            "disconnect"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "connect again with the connect action",
+            "action_id": "net.wifi.connect"
+          },
+          "verify": {
+            "action_id": "net.wifi.status"
+          },
+          "output_parse": "text",
+          "source": "netsh wlan disconnect",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "netsh wlan disconnect"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.smb.map",
+      "domain": "network",
+      "title": "Connect a network folder",
+      "summary": "map a shared network folder to a drive letter using the current Windows sign-in",
+      "args": [
+        {
+          "name": "drive",
+          "type": "string",
+          "required": true,
+          "pattern": "^[D-Z]:$",
+          "hint": "a free drive letter, e.g. Z:"
+        },
+        {
+          "name": "share",
+          "type": "string",
+          "required": true,
+          "pattern": "^\\\\\\\\[A-Za-z0-9][A-Za-z0-9._-]{0,62}\\\\[A-Za-z0-9][A-Za-z0-9 ._$-]{0,79}$",
+          "hint": "\\\\server\\share"
+        }
+      ],
+      "example_args": {
+        "drive": "Z:",
+        "share": "\\\\localhost\\C$"
+      },
+      "intents": {
+        "en": [
+          "map network drive",
+          "connect shared folder"
+        ],
+        "hi": [
+          "नेटवर्क फ़ोल्डर जोड़ो"
+        ],
+        "hinglish": [
+          "network folder jodo",
+          "share ko drive banao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "net",
+            "use",
+            "{{drive}}",
+            "{{share}}"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "remove the drive with the unmap action",
+            "action_id": "net.smb.unmap"
+          },
+          "verify": {
+            "action_id": "net.smb.connections"
+          },
+          "output_parse": "text",
+          "source": "net use",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "uses the current Windows session; a share that needs another login is refused"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.smb.unmap",
+      "domain": "network",
+      "title": "Disconnect a network folder",
+      "summary": "remove a mapped network drive",
+      "confirm": {
+        "en": "This removes the network drive. Shall I do it?",
+        "hi": "यह नेटवर्क ड्राइव हटा देगा। क्या कर दूँ?",
+        "hinglish": "Yeh network drive hata dega. Kar doon?"
+      },
+      "args": [
+        {
+          "name": "drive",
+          "type": "string",
+          "required": true,
+          "pattern": "^[D-Z]:$",
+          "hint": "the drive letter, e.g. Z:"
+        }
+      ],
+      "example_args": {
+        "drive": "Z:"
+      },
+      "intents": {
+        "en": [
+          "unmap network drive"
+        ],
+        "hi": [
+          "नेटवर्क ड्राइव हटाओ"
+        ],
+        "hinglish": [
+          "network drive hatao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "net",
+            "use",
+            "{{drive}}",
+            "/delete"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "map it again with the connect action",
+            "action_id": "net.smb.map"
+          },
+          "verify": {
+            "action_id": "net.smb.connections"
+          },
+          "output_parse": "text",
+          "source": "net use",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "net use /delete"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.adapter.enable",
+      "domain": "network",
+      "title": "Turn a adapter on",
+      "summary": "enable a adapter (Windows asks for permission)",
+      "args": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$",
+          "hint": "adapter name from the list, e.g. Ethernet"
+        }
+      ],
+      "example_args": {
+        "name": "Ethernet"
+      },
+      "intents": {
+        "en": [
+          "enable adapter",
+          "turn on the adapter"
+        ],
+        "hi": [
+          "एडाप्टर चालू करो",
+          "एडाप्टर ऑन करो"
+        ],
+        "hinglish": [
+          "adapter on karo",
+          "adapter chalu karo",
+          "wifi adapter chalu karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "interface",
+            "set",
+            "interface",
+            "name",
+            "=",
+            "{{name}}",
+            "admin=enabled"
+          ],
+          "privilege": "admin",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "turn it off again",
+            "action_id": "net.adapter.disable"
+          },
+          "verify": {
+            "action_id": "net.adapter.list"
+          },
+          "output_parse": "text",
+          "source": "netsh interface set interface",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.adapter.disable",
+      "domain": "network",
+      "title": "Turn a adapter off",
+      "summary": "disable a adapter (Windows asks for permission); this can cut Vaani's own connection",
+      "confirm": {
+        "en": "This turns the adapter off, so the internet and Vaani's own connection can stop. Windows will also ask for permission. Shall I do it?",
+        "hi": "इससे एडाप्टर बंद होगा, इंटरनेट और वाणी का कनेक्शन भी रुक सकता है। Windows भी अनुमति माँगेगा। क्या कर दूँ?",
+        "hinglish": "Isse adapter band hoga, internet aur Vaani ka apna connection bhi ruk sakta hai. Windows bhi permission maangega. Kar doon?"
+      },
+      "args": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$",
+          "hint": "adapter name from the list, e.g. Ethernet"
+        }
+      ],
+      "example_args": {
+        "name": "Ethernet"
+      },
+      "intents": {
+        "en": [
+          "disable adapter",
+          "turn off the adapter"
+        ],
+        "hi": [
+          "एडाप्टर बंद करो",
+          "एडाप्टर ऑफ करो"
+        ],
+        "hinglish": [
+          "adapter off karo",
+          "adapter band karo",
+          "wifi adapter band karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "interface",
+            "set",
+            "interface",
+            "name",
+            "=",
+            "{{name}}",
+            "admin=disabled"
+          ],
+          "privilege": "admin",
+          "risk": "L3",
+          "reversible": true,
+          "undo": {
+            "note": "turn it on again",
+            "action_id": "net.adapter.enable"
+          },
+          "verify": {
+            "action_id": "net.adapter.list"
+          },
+          "output_parse": "text",
+          "source": "netsh interface set interface",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.dns.set",
+      "domain": "network",
+      "title": "Set the DNS server",
+      "summary": "set one DNS server address on an adapter (Windows asks for permission)",
+      "confirm": {
+        "en": "This changes the DNS server of the adapter. A wrong address can break the internet. Windows will ask for permission. Shall I do it?",
+        "hi": "इससे एडाप्टर का DNS सर्वर बदलेगा। गलत पता इंटरनेट रोक सकता है। Windows अनुमति माँगेगा। क्या कर दूँ?",
+        "hinglish": "Isse adapter ka DNS server badlega. Galat address internet rok sakta hai. Windows permission maangega. Kar doon?"
+      },
+      "args": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$",
+          "hint": "adapter name from the list, e.g. Ethernet"
+        },
+        {
+          "name": "servers",
+          "type": "string",
+          "required": true,
+          "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}$",
+          "hint": "one DNS server address, e.g. 1.1.1.1"
+        }
+      ],
+      "example_args": {
+        "name": "Ethernet",
+        "servers": "1.1.1.1"
+      },
+      "intents": {
+        "en": [
+          "set dns"
+        ],
+        "hi": [
+          "डीएनएस सर्वर सेट करो"
+        ],
+        "hinglish": [
+          "dns server set karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "interface",
+            "ip",
+            "set",
+            "dns",
+            "name",
+            "=",
+            "{{name}}",
+            "static",
+            "{{servers}}"
+          ],
+          "privilege": "admin",
+          "risk": "L3",
+          "reversible": true,
+          "undo": {
+            "note": "give the adapter automatic DNS again",
+            "action_id": "net.dns.reset"
+          },
+          "verify": {
+            "action_id": "net.dns.lookup"
+          },
+          "output_parse": "text",
+          "source": "netsh interface ip set dns",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.dns.reset",
+      "domain": "network",
+      "title": "Automatic DNS",
+      "summary": "give an adapter its DNS addresses from the router again (Windows asks for permission)",
+      "args": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$",
+          "hint": "adapter name from the list, e.g. Ethernet"
+        }
+      ],
+      "example_args": {
+        "name": "Ethernet"
+      },
+      "intents": {
+        "en": [
+          "reset dns to automatic"
+        ],
+        "hi": [
+          "डीएनएस ऑटोमैटिक करो"
+        ],
+        "hinglish": [
+          "dns automatic karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "interface",
+            "ip",
+            "set",
+            "dns",
+            "name",
+            "=",
+            "{{name}}",
+            "dhcp"
+          ],
+          "privilege": "admin",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "set a fixed server again",
+            "action_id": "net.dns.set"
+          },
+          "verify": {
+            "action_id": "net.dns.lookup"
+          },
+          "output_parse": "text",
+          "source": "netsh interface ip set dns",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.firewall.enable",
+      "domain": "network",
+      "title": "Turn the firewall on",
+      "summary": "switch the Windows firewall on for all profiles (Windows asks for permission)",
+      "intents": {
+        "en": [
+          "turn firewall on",
+          "enable the firewall"
+        ],
+        "hi": [
+          "फ़ायरवॉल को चालू करो",
+          "फ़ायरवॉल शुरू करो"
+        ],
+        "hinglish": [
+          "firewall chalu karo",
+          "firewall ko chalu rakho"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "advfirewall",
+            "set",
+            "allprofiles",
+            "state",
+            "on"
+          ],
+          "privilege": "admin",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing to undo; turning the firewall off is not offered by Vaani"
+          },
+          "verify": {
+            "action_id": "net.firewall.status"
+          },
+          "output_parse": "text",
+          "source": "netsh advfirewall set allprofiles state",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.firewall.block_port",
+      "domain": "network",
+      "title": "Block an incoming port",
+      "summary": "add a firewall rule that blocks incoming connections to one TCP port (Windows asks for permission)",
+      "confirm": {
+        "en": "This blocks incoming connections to the port. Something that needs it will stop working. Windows will ask for permission. Shall I do it?",
+        "hi": "इससे इस पोर्ट पर आने वाले कनेक्शन रुक जाएँगे। जो इस पर निर्भर है वह रुक जाएगा। Windows अनुमति माँगेगा। क्या कर दूँ?",
+        "hinglish": "Isse is port par aane wale connection ruk jayenge. Jo isse chalta hai wo ruk jayega. Windows permission maangega. Kar doon?"
+      },
+      "args": [
+        {
+          "name": "port",
+          "type": "string",
+          "required": true,
+          "pattern": "^[0-9]{1,5}$",
+          "hint": "a port number, e.g. 8080"
+        }
+      ],
+      "example_args": {
+        "port": "8080"
+      },
+      "intents": {
+        "en": [
+          "block port"
+        ],
+        "hi": [
+          "पोर्ट ब्लॉक करो"
+        ],
+        "hinglish": [
+          "port block karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "advfirewall",
+            "firewall",
+            "add",
+            "rule",
+            "name",
+            "=",
+            "Vaani-block",
+            "dir",
+            "=",
+            "in",
+            "action",
+            "=",
+            "block",
+            "protocol",
+            "=",
+            "TCP",
+            "localport",
+            "=",
+            "{{port}}"
+          ],
+          "privilege": "admin",
+          "risk": "L3",
+          "reversible": true,
+          "undo": {
+            "note": "remove the rule with the unblock action",
+            "action_id": "net.firewall.unblock_port"
+          },
+          "verify": {
+            "action_id": "net.ports.listening"
+          },
+          "output_parse": "text",
+          "source": "netsh advfirewall firewall add rule",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.firewall.unblock_port",
+      "domain": "network",
+      "title": "Remove a port block",
+      "summary": "remove the Vaani block rule for one port (Windows asks for permission)",
+      "args": [
+        {
+          "name": "port",
+          "type": "string",
+          "required": true,
+          "pattern": "^[0-9]{1,5}$",
+          "hint": "a port number, e.g. 8080"
+        }
+      ],
+      "example_args": {
+        "port": "8080"
+      },
+      "intents": {
+        "en": [
+          "unblock port"
+        ],
+        "hi": [
+          "पोर्ट अनब्लॉक करो"
+        ],
+        "hinglish": [
+          "port unblock karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "netsh",
+            "advfirewall",
+            "firewall",
+            "delete",
+            "rule",
+            "name",
+            "=",
+            "Vaani-block",
+            "protocol",
+            "=",
+            "TCP",
+            "localport",
+            "=",
+            "{{port}}"
+          ],
+          "privilege": "admin",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "block it again",
+            "action_id": "net.firewall.block_port"
+          },
+          "verify": {
+            "action_id": "net.ports.listening"
+          },
+          "output_parse": "text",
+          "source": "netsh advfirewall firewall delete rule",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "admin netsh"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.ssh.test",
+      "domain": "network",
+      "title": "Test an SSH login",
+      "summary": "check that a key-based SSH login to a server works; runs only 'echo ok' there, never a password",
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9._-]{1,32}@[A-Za-z0-9][A-Za-z0-9.-]{0,252}$",
+          "hint": "user@server"
+        }
+      ],
+      "example_args": {
+        "target": "admin@192.168.1.10"
+      },
+      "intents": {
+        "en": [
+          "test ssh"
+        ],
+        "hi": [
+          "ssh लॉगिन जाँचो"
+        ],
+        "hinglish": [
+          "ssh login check karo"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "ssh",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ConnectTimeout=8",
+            "{{target}}",
+            "echo",
+            "ok"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing changes on either side"
+          },
+          "verify": {
+            "action_id": "net.ping"
+          },
+          "output_parse": "text",
+          "source": "ssh(1) OpenSSH client",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "key login only: BatchMode never asks for a password"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.ssh.list",
+      "domain": "network",
+      "title": "List a remote folder (SSH)",
+      "summary": "list the files of a folder on a server over SSH with a key login",
+      "args": [
+        {
+          "name": "target",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9._-]{1,32}@[A-Za-z0-9][A-Za-z0-9.-]{0,252}$",
+          "hint": "user@server"
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9._/~-]{1,200}$",
+          "hint": "a remote folder such as /var/www"
+        }
+      ],
+      "example_args": {
+        "target": "admin@192.168.1.10",
+        "path": "/tmp"
+      },
+      "intents": {
+        "en": [
+          "list remote folder"
+        ],
+        "hi": [
+          "रिमोट फ़ोल्डर देखो"
+        ],
+        "hinglish": [
+          "remote folder dikhao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "ssh",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ConnectTimeout=8",
+            "{{target}}",
+            "ls",
+            "-la",
+            "{{path}}"
+          ],
+          "privilege": "user",
+          "risk": "L2",
+          "reversible": true,
+          "undo": {
+            "note": "nothing changes on either side"
+          },
+          "verify": {
+            "action_id": "net.ping"
+          },
+          "output_parse": "text",
+          "source": "ssh(1) OpenSSH client",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "read-only remote listing, key login only"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    },
+    {
+      "id": "net.scp.download",
+      "domain": "network",
+      "title": "Download a file (SSH)",
+      "summary": "copy one file from a server to this PC over SSH with a key login",
+      "confirm": {
+        "en": "This copies a file from the server to this PC. Shall I do it?",
+        "hi": "यह सर्वर से एक फ़ाइल इस PC पर कॉपी करेगा। क्या कर दूँ?",
+        "hinglish": "Yeh server se ek file is PC par copy karega. Kar doon?"
+      },
+      "args": [
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z0-9._-]{1,32}@[A-Za-z0-9][A-Za-z0-9.-]{0,252}:[A-Za-z0-9._/~-]{1,200}$",
+          "hint": "user@server:/path/file"
+        },
+        {
+          "name": "local",
+          "type": "string",
+          "required": true,
+          "pattern": "^[A-Za-z]:\\\\[A-Za-z0-9 _.\\\\-]{1,200}$",
+          "hint": "where to save it, e.g. C:\\Users\\me\\Downloads\\file.txt"
+        }
+      ],
+      "example_args": {
+        "source": "admin@192.168.1.10:/tmp/a.txt",
+        "local": "C:\\Users\\Public\\a.txt"
+      },
+      "intents": {
+        "en": [
+          "download from server"
+        ],
+        "hi": [
+          "सर्वर से फ़ाइल लाओ"
+        ],
+        "hinglish": [
+          "server se file lao"
+        ]
+      },
+      "variants": {
+        "windows11": {
+          "method": "cli",
+          "shell": "none",
+          "argv": [
+            "scp",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ConnectTimeout=8",
+            "{{source}}",
+            "{{local}}"
+          ],
+          "privilege": "user",
+          "risk": "L3",
+          "reversible": true,
+          "undo": {
+            "note": "delete the downloaded file"
+          },
+          "verify": {
+            "action_id": "net.ping"
+          },
+          "output_parse": "text",
+          "source": "scp(1) OpenSSH client",
+          "verified": "HELP_CHECKED",
+          "verified_evidence": "key login only; writes one new file"
+        },
+        "windows10": {
+          "inherit": "windows11",
+          "verified": "REFERENCE_ONLY"
+        },
+        "linux_generic": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ubuntu": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "centos": {
+          "inherit": "linux_generic",
+          "verified": "REFERENCE_ONLY"
+        },
+        "macos": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "android": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        },
+        "ios": {
+          "method": "not_available",
+          "reason": "this action is written for Windows only",
+          "verified": "REFERENCE_ONLY"
+        }
+      }
+    }
+  ]
+}

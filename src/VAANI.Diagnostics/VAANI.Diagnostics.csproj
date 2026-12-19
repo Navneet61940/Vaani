@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Logging + diagnostics (docs/DIAGNOSTICS.md). net9.0 on purpose: VAANI.Brain (net9.0) references it. No UI, no NuGet packages: BCL only
+       (System.Text.Json, System.IO.Compression). The Windows-only redactor of VAANI.Security is plugged in at composition (LogRedaction.AddRedactor). -->
+  <PropertyGroup>
+    <TargetFramework>$(VaaniLibFramework)</TargetFramework>
+    <RootNamespace>VAANI.Diagnostics</RootNamespace>
+  </PropertyGroup>
+</Project>

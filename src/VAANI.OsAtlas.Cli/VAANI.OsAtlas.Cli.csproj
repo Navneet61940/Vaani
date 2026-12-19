@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OS ATLAS tooling (docs/OS_ATLAS.md): validate | compile | coverage | find | explain. After every build of this project the validator runs
+       over data/osatlas and THE BUILD FAILS on any issue (target OsAtlasValidate below). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(VaaniLibFramework)</TargetFramework>
+    <RootNamespace>VAANI.OsAtlas.Cli</RootNamespace>
+    <AssemblyName>osatlas</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAANI.OsAtlas\VAANI.OsAtlas.csproj" />
+  </ItemGroup>
+  <Target Name="OsAtlasValidate" AfterTargets="Build" Condition="'$(OsAtlasSkipValidate)' != 'true'">
+    <Exec Command="dotnet &quot;$(TargetPath)&quot; validate &quot;$(MSBuildThisFileDirectory)..\..\data\osatlas&quot;" ConsoleToMSBuild="false" />
+  </Target>
+</Project>

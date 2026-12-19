@@ -1,0 +1,13 @@
+name: build
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '9.0.x' }
+      - run: dotnet build Vaani.sln -c Release --nologo
+      - run: dotnet test src/VAANI.Tests/VAANI.Tests.csproj -c Release --no-build --nologo --filter "Category!=Live"

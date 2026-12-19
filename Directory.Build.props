@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      Target Framework Strategy (Phase 0 Lock):
+      The current workstation has .NET 9.0.320 SDK installed (Microsoft.WindowsDesktop.App 9.0.22).
+      Flip VaaniTargetFramework to net10.0-windows once the .NET 10 LTS SDK is installed.
+    -->
+    <VaaniTargetFramework>net9.0-windows</VaaniTargetFramework>
+    <VaaniLibFramework>net9.0</VaaniLibFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Product>Vaani - voice assistant for Windows</Product>
+    <Version>1.1.2</Version>
+    <Authors>Vaani contributors</Authors>
+  </PropertyGroup>
+</Project>

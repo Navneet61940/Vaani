@@ -1,0 +1,39 @@
+bin/
+obj/
+*.user
+.vs/
+artifacts/
+
+TestResults/
+*.dmp
+
+# dev-only third-party test assets (never committed, never bundled)
+dev-assets/
+
+# installer build outputs (generated wizard art)
+installer/art/
+
+# models are downloaded by setup\setup.cmd, never committed
+*.gguf
+ggml-*.bin
+data-local/
+**/Properties/launchSettings.json
+.claude/
+*.pfx
+*.snk
+.env
+
+# the owner's own avatar head pack (OBJ + textures, unknown licence terms, ~39 MB) is never committed or shipped; see docs/AVATAR.md "Your own head"
+models/
+**/models/avatar/
+model.obj
+model_expression.obj
+texture_diffuse.png
+texture_normal.png
+texture_specular.png
+MHHighPack/
+D:/model/
+# a person's own photo for the photo portrait (picture + landmark profile) is never committed or shipped
+photo-portrait.json
+portrait.png
+user.png

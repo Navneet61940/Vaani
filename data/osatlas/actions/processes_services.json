@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": "proc.list", "domain": "processes", "title": "List running programs", "summary": "list the running processes",
+      "intents": { "en": ["list running processes", "what programs are running"], "hi": ["चल रहे प्रोग्राम दिखाओ", "कौन से प्रोसेस चल रहे हैं"], "hinglish": ["chal rahe programs dikhao", "kaun se process chal rahe hain"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Process", "|", "Sort-Object", "Name", "|", "Select-Object", "Name,Id,CPU,WorkingSet64", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Process (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, Id, CPU, WorkingSet64" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["ps", "aux"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "ps(1) (procps)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "inherit": "linux_generic", "shell": "zsh", "source": "ps(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "ps", "-A"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Android adb shell ps (toybox)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS does not let anyone list running apps; the app switcher shows recent apps", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "proc.top_cpu", "domain": "processes", "title": "Programs using the most CPU", "summary": "the 10 processes using the most processor time",
+      "intents": { "en": ["which program is using the most cpu", "top cpu processes"], "hi": ["सबसे ज्यादा सीपीयू कौन ले रहा है", "सीपीयू खाने वाले प्रोग्राम"], "hinglish": ["sabse zyada cpu kaun le raha hai", "cpu khane wale programs"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Process", "|", "Sort-Object", "CPU", "-Descending", "|", "Select-Object", "-First", "10", "Name,Id,CPU", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Process (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, Id, CPU (CPU = total seconds since start)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["ps", "-eo", "pid,comm,%cpu", "--sort=-%cpu", "|", "head", "-n", "11"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "ps(1) (procps)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["top", "-l", "1", "-o", "cpu", "-n", "10"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "top(1) (macOS)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "top", "-b", "-n", "1", "-m", "10"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Android adb shell top (toybox)", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["Settings", "Battery", "Battery usage by app (shows the busiest apps)"], "privilege": "user", "risk": "L1", "source": "Apple iPhone User Guide: battery usage", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "proc.top_memory", "domain": "processes", "title": "Programs using the most memory", "summary": "the 10 processes using the most memory (RAM)",
+      "intents": { "en": ["which program is using the most memory", "top memory processes"], "hi": ["सबसे ज्यादा रैम कौन ले रहा है", "मेमोरी खाने वाले प्रोग्राम"], "hinglish": ["sabse zyada ram kaun le raha hai", "memory khane wale programs"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Process", "|", "Sort-Object", "WorkingSet64", "-Descending", "|", "Select-Object", "-First", "10", "Name,Id,WorkingSet64", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Process (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, Id, WorkingSet64 (bytes)" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["ps", "-eo", "pid,comm,%mem,rss", "--sort=-%mem", "|", "head", "-n", "11"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "ps(1) (procps)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["top", "-l", "1", "-o", "mem", "-n", "10"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "top(1) (macOS)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "dumpsys", "meminfo"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android dumpsys meminfo", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows no per-app memory to the owner", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "proc.find", "domain": "processes", "title": "Is a program running", "summary": "check whether a program with this name is running",
+      "args": [ { "name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9][A-Za-z0-9._ ]{0,63}$", "hint": "the program name, e.g. chrome" } ],
+      "example_args": { "name": "explorer" },
+      "intents": { "en": ["is this program running", "find a running program"], "hi": ["क्या यह प्रोग्राम चल रहा है", "चलता प्रोग्राम ढूँढो"], "hinglish": ["kya yeh program chal raha hai", "running program dhoondo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Process", "-Name", "{{name}}", "-ErrorAction", "SilentlyContinue", "|", "Select-Object", "Name,Id,CPU,WorkingSet64", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Process (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300 with explorer: table Name, Id, CPU, WorkingSet64; empty output = not running" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["pgrep", "-a", "{{name}}"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "pgrep(1) (procps)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["pgrep", "-l", "{{name}}"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "pgrep(1) (macOS)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "pidof", "{{name}}"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android adb shell pidof (toybox)", "verified": "REFERENCE_ONLY", "notes": "the name is the package name, e.g. com.android.chrome" },
+        "ios": { "method": "not_available", "reason": "iOS does not show running apps", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "proc.kill", "domain": "processes", "title": "Force a program to close", "summary": "force-close one process by its id (unsaved work in it is lost)",
+      "args": [ { "name": "pid", "type": "int", "required": true, "min": 1, "max": 4194304, "hint": "the process id (from proc.list / proc.top_cpu)" } ],
+      "example_args": { "pid": "1234" },
+      "confirm": { "en": "This force-closes the program; anything unsaved in it is lost. Shall I close it?", "hi": "इससे प्रोग्राम ज़बरदस्ती बंद होगा, बिना सेव किया काम चला जाएगा। क्या बंद कर दूँ?", "hinglish": "Isse program zabardasti band hoga, bina save kiya kaam chala jayega. Band kar doon?" },
+      "intents": { "en": ["kill a process", "force close a program"], "hi": ["प्रोग्राम ज़बरदस्ती बंद करो", "प्रोसेस को खत्म करो"], "hinglish": ["program zabardasti band karo", "process kill karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Stop-Process", "-Id", "{{pid}}"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "proc.list" }, "output_parse": "none",
+          "source": "Stop-Process (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "-WhatIf on build 26300: 'Performing the operation \"Stop-Process\" on target ...'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["kill", "{{pid}}"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "action_id": "proc.list" }, "output_parse": "none", "source": "kill(1)", "verified": "REFERENCE_ONLY", "notes": "sends TERM (the program may save first)" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "inherit": "linux_generic", "shell": "zsh", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "gui_steps", "steps": ["Settings", "Apps", "the app", "Force stop"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "note": "the app shows as stopped" }, "source": "Android Help: force stop an app", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "gui_steps", "steps": ["swipe up from the bottom and pause", "swipe the app up"], "privilege": "user", "risk": "L3", "irreversible": true, "verify": { "note": "the app is gone from the switcher" }, "source": "Apple iPhone User Guide: force an app to close", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "proc.startup.list", "domain": "processes", "title": "Programs that start with the computer", "summary": "list the programs and services that start automatically",
+      "intents": { "en": ["startup programs", "what starts with windows"], "hi": ["कंप्यूटर के साथ शुरू होने वाले प्रोग्राम", "स्टार्टअप प्रोग्राम दिखाओ"], "hinglish": ["startup programs dikhao", "computer ke saath kya start hota hai"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-CimInstance", "Win32_StartupCommand", "|", "Select-Object", "Name,Command,Location", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "250"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Win32_StartupCommand class (WMI) via Get-CimInstance", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Name, Command, Location",
+          "notes": "Task Manager > Startup apps also shows the startup impact" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "list-unit-files", "--state=enabled", "--no-pager"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "list"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "launchctl(1)", "verified": "REFERENCE_ONLY", "notes": "login items: System Settings > General > Login Items" },
+        "android": { "method": "not_available", "reason": "Android has no startup list; apps declare their own boot start", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS apps do not start with the phone", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "svc.list", "domain": "services", "title": "List running services", "summary": "list the background services that are running",
+      "intents": { "en": ["list running services", "which services are running"], "hi": ["चल रही सर्विसेज दिखाओ", "कौन सी सर्विस चल रही है"], "hinglish": ["running services dikhao", "kaun si service chal rahi hai"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Service", "|", "Where-Object", "Status", "-eq", "Running", "|", "Format-Table", "-AutoSize", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "table", "source": "Get-Service (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300: table Status, Name, DisplayName" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "list-units", "--type=service", "--state=running", "--no-pager"], "privilege": "user", "risk": "L1", "output_parse": "table", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "print", "system"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "launchctl(1)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "service", "list"], "privilege": "user", "risk": "L1", "output_parse": "lines", "source": "Android adb shell service", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows no services to the owner", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "svc.status", "domain": "services", "title": "State of one service", "summary": "is one service running, stopped or disabled",
+      "args": [ { "name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,79}$", "hint": "the service name, e.g. Audiosrv or bluetooth" } ],
+      "example_args": { "name": "Audiosrv" },
+      "intents": { "en": ["status of a service", "service status"], "hi": ["सर्विस की स्थिति बताओ", "एक सर्विस का हाल बताओ"], "hinglish": ["service ka status batao", "ek service ka haal batao"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Get-Service", "-Name", "{{name}}", "|", "Format-List", "Name,DisplayName,Status,StartType", "|", "Out-String", "-Width", "200"],
+          "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "Get-Service (Microsoft.PowerShell.Management help)", "verified": "VERIFIED_LOCAL", "verified_evidence": "ran 2026-12-14 on build 26300 with Audiosrv: Name / DisplayName / Status / StartType lines" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "status", "--no-pager", "{{name}}"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "list", "{{name}}"], "privilege": "user", "risk": "L1", "output_parse": "key_value", "source": "launchctl(1)", "verified": "REFERENCE_ONLY", "notes": "the name is the launchd label, e.g. com.apple.audio.coreaudiod" },
+        "android": { "method": "cli", "shell": "adb", "argv": ["adb", "shell", "dumpsys", "{{name}}"], "privilege": "user", "risk": "L1", "output_parse": "text", "source": "Android dumpsys", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS shows no services to the owner", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "svc.start", "domain": "services", "title": "Start a service", "summary": "start a stopped service",
+      "args": [ { "name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,79}$", "hint": "the service name" } ],
+      "example_args": { "name": "Audiosrv" },
+      "intents": { "en": ["start a service", "turn on a service"], "hi": ["सर्विस शुरू करो", "सर्विस चालू करो"], "hinglish": ["service start karo", "service chalu karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Start-Service", "-Name", "{{name}}"], "privilege": "admin", "risk": "L2", "reversible": true, "undo": { "action_id": "svc.stop" }, "verify": { "action_id": "svc.status" }, "output_parse": "none",
+          "source": "Start-Service (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "Get-Command on build 26300: supports -WhatIf / -Confirm" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "start", "{{name}}"], "privilege": "root", "risk": "L2", "reversible": true, "undo": { "action_id": "svc.stop" }, "verify": { "action_id": "svc.status" }, "output_parse": "none", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "start", "{{name}}"], "privilege": "root", "risk": "L2", "reversible": true, "undo": { "action_id": "svc.stop" }, "verify": { "action_id": "svc.status" }, "output_parse": "none", "source": "launchctl(1) (legacy subcommand)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android services are managed by the system and the apps themselves", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS services are managed by the system", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "svc.stop", "domain": "services", "title": "Stop a service", "summary": "stop a running service (things that need it stop working)",
+      "args": [ { "name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,79}$", "hint": "the service name" } ],
+      "example_args": { "name": "Audiosrv" },
+      "confirm": { "en": "Stopping this service can stop programs that need it. Shall I stop it?", "hi": "यह सर्विस रुकने से उस पर चलने वाले प्रोग्राम रुक सकते हैं। क्या रोक दूँ?", "hinglish": "Yeh service rukne se us par chalne wale programs ruk sakte hain. Rok doon?" },
+      "intents": { "en": ["stop a service", "turn off a service"], "hi": ["सर्विस रोको", "सर्विस बंद करो"], "hinglish": ["service stop karo", "service band karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Stop-Service", "-Name", "{{name}}"], "privilege": "admin", "risk": "L3", "reversible": true, "undo": { "action_id": "svc.start" }, "verify": { "action_id": "svc.status" }, "output_parse": "none",
+          "source": "Stop-Service (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "Get-Command on build 26300: supports -WhatIf / -Confirm" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "stop", "{{name}}"], "privilege": "root", "risk": "L3", "reversible": true, "undo": { "action_id": "svc.start" }, "verify": { "action_id": "svc.status" }, "output_parse": "none", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "cli", "shell": "zsh", "argv": ["launchctl", "stop", "{{name}}"], "privilege": "root", "risk": "L3", "reversible": true, "undo": { "action_id": "svc.start" }, "verify": { "action_id": "svc.status" }, "output_parse": "none", "source": "launchctl(1) (legacy subcommand)", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android services are managed by the system", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS services are managed by the system", "verified": "REFERENCE_ONLY" }
+      }
+    },
+    {
+      "id": "svc.restart", "domain": "services", "title": "Restart a service", "summary": "stop and start a service again (often fixes a stuck service)",
+      "args": [ { "name": "name", "type": "string", "required": true, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,79}$", "hint": "the service name" } ],
+      "example_args": { "name": "Audiosrv" },
+      "intents": { "en": ["restart a service", "service restart"], "hi": ["सर्विस फिर से शुरू करो", "सर्विस रीस्टार्ट करो"], "hinglish": ["service restart karo", "service dobara start karo"] },
+      "variants": {
+        "windows11": { "method": "cli", "shell": "powershell", "argv": ["Restart-Service", "-Name", "{{name}}"], "privilege": "admin", "risk": "L2", "reversible": true, "undo": { "note": "a restart leaves the service as it was" }, "verify": { "action_id": "svc.status" }, "output_parse": "none",
+          "source": "Restart-Service (Microsoft.PowerShell.Management help)", "verified": "HELP_CHECKED", "verified_evidence": "-WhatIf on build 26300 with Audiosrv: 'Performing the operation \"Restart-Service\" on target \"Windows Audio (Audiosrv)\"'" },
+        "windows10": { "inherit": "windows11", "verified": "REFERENCE_ONLY" },
+        "linux_generic": { "method": "cli", "shell": "bash", "argv": ["systemctl", "restart", "{{name}}"], "privilege": "root", "risk": "L2", "reversible": true, "undo": { "note": "a restart leaves the service as it was" }, "verify": { "action_id": "svc.status" }, "output_parse": "none", "source": "systemctl(1)", "verified": "REFERENCE_ONLY" },
+        "ubuntu": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "centos": { "inherit": "linux_generic", "verified": "REFERENCE_ONLY" },
+        "macos": { "method": "not_available", "reason": "launchctl kickstart -k needs a domain/label target (system/<label>); not offered as one command with a free name yet", "verified": "REFERENCE_ONLY" },
+        "android": { "method": "not_available", "reason": "Android services are managed by the system", "verified": "REFERENCE_ONLY" },
+        "ios": { "method": "not_available", "reason": "iOS services are managed by the system", "verified": "REFERENCE_ONLY" }
+      }
+    }
+  ]
+}

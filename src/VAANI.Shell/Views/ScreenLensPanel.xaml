@@ -1,0 +1,70 @@
+<UserControl x:Class="VAANI.Shell.Views.ScreenLensPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:th="clr-namespace:VAANI.Shell.Theme" FontFamily="{DynamicResource UiFont}" FontSize="15" Foreground="{DynamicResource InkBrush}"
+             AutomationProperties.Name="{th:LiveLoc screen.title}">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/Vaani;component/Views/ViewKit.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" th:Motion.FadeInOnLoad="True">
+        <StackPanel Margin="24" MaxWidth="880">
+            <!-- page header -->
+            <Grid Margin="0,0,0,24">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Kit.IconBadge}"><Path Style="{StaticResource IconPath24}" Data="{StaticResource Icon.Screen}"/></Border>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="LensTitle" Text="{th:LiveLoc screen.title}" Style="{StaticResource Text.Display}"/>
+                    <TextBlock Text="{th:LiveLoc screen.sub}" Style="{StaticResource Kit.Subtitle}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- on / off: one large switch card -->
+            <Border Style="{StaticResource Kit.Card}" Padding="32">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="LensState">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Subtitle}">
+                                        <Setter Property="Text" Value="{th:LiveLoc screen.off}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ScreenLensOn}" Value="True">
+                                                <Setter Property="Text" Value="{th:LiveLoc screen.on}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource CyanBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{th:LiveLoc screen.card.hint.off}" Style="{StaticResource Kit.Subtitle}" Margin="0,4,0,0"
+                                       Visibility="{Binding ScreenLensOn, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="LensSwitch" Grid.Column="1" IsChecked="{Binding ScreenLensOn, Mode=OneWay}" Command="{Binding ToggleScreenLensCommand}" VerticalAlignment="Center"
+                                      Margin="24,0,12,0" AutomationProperties.Name="{th:LiveLoc screen.switch}">
+                            <ToggleButton.LayoutTransform><ScaleTransform ScaleX="1.6" ScaleY="1.6"/></ToggleButton.LayoutTransform>
+                        </ToggleButton>
+                    </Grid>
+                    <Border Style="{StaticResource Kit.Inset}" Margin="0,24,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Path Style="{StaticResource IconPath16}" Data="{StaticResource Icon.Shield}" TextElement.Foreground="{StaticResource CyanBrush}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                            <TextBlock Grid.Column="1" Text="{th:LiveLoc screen.help}" Style="{StaticResource Kit.Help}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- last explanation -->
+            <Border Style="{StaticResource Kit.Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Kit.SmallBadge}"><Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.Sparkle}"/></Border>
+                        <TextBlock Grid.Column="1" Text="{th:LiveLoc screen.last}" Style="{StaticResource Kit.CardTitle}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    </Grid>
+                    <TextBox x:Name="LastExplanation" Style="{StaticResource SelectableText}" FontSize="{StaticResource FontBodyL}" Text="{Binding ScreenLensLastExplanation, Mode=OneWay}"
+                             AutomationProperties.Name="{th:LiveLoc screen.last.name}"
+                             Visibility="{Binding ScreenLensLastExplanation, Converter={StaticResource HasText}}"/>
+                    <TextBlock x:Name="LastEmpty" Text="{th:LiveLoc screen.last.empty}" Style="{StaticResource Kit.Subtitle}"
+                               Visibility="{Binding ScreenLensLastExplanation, Converter={StaticResource HasText}, ConverterParameter=invert}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
