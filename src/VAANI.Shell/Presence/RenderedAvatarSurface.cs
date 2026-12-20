@@ -149,9 +149,11 @@ public sealed class RenderedAvatarSurface : UserControl, IAvatarSurface, IAvatar
     {
         ArgumentNullException.ThrowIfNull(options);
         var pathChanged = !string.Equals(options.ModelPath, _options.ModelPath, StringComparison.Ordinal);
+        var styleChanged = options.Style != _options.Style && (_renderer is not null || _portrait is not null || _fallback is not null);
         _options = options with { ModelPath = _options.ModelPath };
         ApplyLiveOptions();
         if (pathChanged) ApplyModelPath(options.ModelPath);
+        else if (styleChanged) Reload();
     }
 
     private void ApplyLiveOptions()
@@ -166,6 +168,7 @@ public sealed class RenderedAvatarSurface : UserControl, IAvatarSurface, IAvatar
     /// <summary>The look (Hologram smoke / Natural) applies to the photo portrait only; the 3D scan and the built-in head ignore it.</summary>
     private void ApplyPortraitLook(bool redraw = true)
     {
+        if (_portrait is CodeHologramRenderer ch) { ch.Framing = _options.CodeFraming switch { AvatarCodeFraming.FullBody => CodeHologramFraming.FullBody, AvatarCodeFraming.Bust => CodeHologramFraming.Bust, _ => CodeHologramFraming.Auto }; ch.ReduceMotion = _options.ReduceMotion || !SystemParameters.ClientAreaAnimation; return; }
         if (_portrait is not PhotoPortraitRenderer ph) return;
         ph.Look = _options.Look == AvatarLook.Natural ? PortraitLook.Natural : PortraitLook.HologramSmoke;
         ph.ReduceMotion = _options.ReduceMotion || !SystemParameters.ClientAreaAnimation;
@@ -325,6 +328,7 @@ public sealed class RenderedAvatarSurface : UserControl, IAvatarSurface, IAvatar
         _portraitTried = true;
         var style = _options.Style;
         if (style == AvatarStyle.BuiltIn) { _portraitNote = "built-in head (chosen in Settings)"; return; }
+        if (style == AvatarStyle.CodeHologram) { StartCodeHologram(); return; }
         var photoFolder = style is AvatarStyle.Auto or AvatarStyle.Photo ? PhotoPortraitPack.Locate(_avatarFolder is null ? null : Path.Combine(_avatarFolder, "photo")) : null;
         var scanFolder = style is AvatarStyle.Auto or AvatarStyle.Scan3D && photoFolder is null ? PortraitPack.Locate(_avatarFolder) : null;
         var dispatcher = Dispatcher;
@@ -365,6 +369,26 @@ public sealed class RenderedAvatarSurface : UserControl, IAvatarSurface, IAvatar
             _ => "built-in head (no photo or scan in " + PortraitPack.DefaultFolder() + ", see docs/AVATAR.md)",
         };
         if (style != AvatarStyle.Auto) { ModelFailure = _portraitNote; RaiseInfo(); }
+    }
+
+    /// <summary>
+    /// The Code hologram needs no files: the figure is built in. When avatar\code holds reference.png and code-hologram-ref.json (the person's own look target,
+    /// see docs/AVATAR.md) the reference-guided figure is used instead; a pair that cannot be used keeps the built-in figure and says so in the caption.
+    /// </summary>
+    private void StartCodeHologram()
+    {
+        var dispatcher = Dispatcher;
+        var refFolder = HologramReference.Locate(Path.Combine(_avatarFolder ?? PortraitPack.DefaultFolder(), "code"));
+        _ = Task.Run(() =>
+        {
+            HologramReference? reference = null; string note = "code hologram (built-in figure)";
+            if (refFolder is not null)
+            {
+                try { reference = HologramReference.Load(refFolder, PortraitImageDecoder.Decode); note = "code hologram (reference-guided, from " + refFolder + ")"; }
+                catch (Exception ex) { note = "code hologram (reference not used: " + (ex is PortraitPackException ? ex.Message : ex.GetType().Name) + "; built-in figure)"; }
+            }
+            dispatcher.BeginInvoke(() => AttachPortrait((w, h) => new CodeHologramRenderer(w, h, reference, CodeGlyphAtlasBuilder.TryBuild()), note, "code hologram (CPU)"));
+        });
     }
 
     private void PortraitFailed(string note)
@@ -460,7 +484,7 @@ public sealed class RenderedAvatarSurface : UserControl, IAvatarSurface, IAvatar
 
     private void BuildInfo()
     {
-        if (_portrait is not null) { _info = AvatarModelInfo.ClayBust with { Failure = null, Device = CapabilityLabel + " | device: " + DeviceDescription, PortraitLabel = _portrait is PhotoPortraitRenderer ? "Photo portrait" : "3D scan" }; SetCaption(_portraitNote ?? "portrait head"); return; }
+        if (_portrait is not null) { _info = AvatarModelInfo.ClayBust with { Failure = null, Device = CapabilityLabel + " | device: " + DeviceDescription, PortraitLabel = _portrait is PhotoPortraitRenderer ? "Photo portrait" : _portrait is CodeHologramRenderer ? "Code hologram" : "3D scan" }; SetCaption(_portraitNote ?? "portrait head"); return; }
         if (_renderer is null) { _info = AvatarModelInfo.ClayBust with { Failure = ModelFailure }; return; }
         var caption = new List<string>();
         if (_renderer.VrmModel is { } vrm)
@@ -584,6 +608,7 @@ public sealed class RenderedAvatarSurface : UserControl, IAvatarSurface, IAvatar
             if (_emotionHold > 0 && _state != AvatarState.Speaking) { _emotionHold -= dt; if (_emotionHold <= 0) { _emotionHold = 0; pr.Face.Smile = 0; } }
             pr.Update(dt); pr.Render();
             if (pr is PhotoPortraitRenderer ph && ph.MouthOpen > _maxOpenSeen) _maxOpenSeen = ph.MouthOpen;
+            else if (pr is CodeHologramRenderer cr && cr.MouthOpen > _maxOpenSeen) _maxOpenSeen = cr.MouthOpen;
             _bitmap.WritePixels(new Int32Rect(0, 0, pr.Width, pr.Height), pr.ReadbackBgra(), pr.Width * 4, 0);
             FramesRendered++;
             if (dt > 0) MeasuredFps = MeasuredFps == 0 ? 1.0 / dt : MeasuredFps * 0.9 + (1.0 / dt) * 0.1;

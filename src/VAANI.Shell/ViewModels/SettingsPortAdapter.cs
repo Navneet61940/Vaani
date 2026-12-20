@@ -133,7 +133,7 @@ public sealed class SettingsPortAdapter : ISettingsPort
             {
                 MinimizeToTray = SettingKeys.ParseOn(Get(SettingKeys.MinimizeToTray)),
                 Avatar = new AvatarOptions(Get(SettingKeys.AvatarModelPath).Trim(), AvatarOptions.ParseLatency(Get(SettingKeys.AvatarLipSyncLatencyMs)),
-                    AvatarOptions.ParseQuality(Get(SettingKeys.AvatarHologramQuality)), SettingKeys.ParseOn(Get(SettingKeys.AvatarReduceMotion)), AvatarOptions.ParseStyle(Get(SettingKeys.AvatarStyle)), AvatarOptions.ParseLook(Get(SettingKeys.AvatarLook))),
+                    AvatarOptions.ParseQuality(Get(SettingKeys.AvatarHologramQuality)), SettingKeys.ParseOn(Get(SettingKeys.AvatarReduceMotion)), AvatarOptions.ParseStyle(Get(SettingKeys.AvatarStyle)), AvatarOptions.ParseLook(Get(SettingKeys.AvatarLook)), AvatarOptions.ParseFraming(Get(SettingKeys.AvatarFraming))),
                 InputDevice = Get(SettingKeys.InputDevice).Trim(),
                 WakeWordRequired = SettingKeys.ParseOn(Get(SettingKeys.WakeWordRequired)),
                 SpeakTypedReplies = SettingKeys.ParseOn(Get(SettingKeys.SpeakTypedReplies)),
@@ -189,7 +189,7 @@ public sealed class SettingsPortAdapter : ISettingsPort
     public async Task<PortResult> SaveSettingAsync(string key, string value, CancellationToken ct)
     {
         if (key is not (SettingKeys.UiLanguage or SettingKeys.SttModelPath or SettingKeys.EmbeddingsModelPath or SettingKeys.MinimizeToTray
-                or SettingKeys.AvatarModelPath or SettingKeys.AvatarLipSyncLatencyMs or SettingKeys.AvatarHologramQuality or SettingKeys.AvatarReduceMotion or SettingKeys.AvatarStyle or SettingKeys.AvatarLook
+                or SettingKeys.AvatarModelPath or SettingKeys.AvatarLipSyncLatencyMs or SettingKeys.AvatarHologramQuality or SettingKeys.AvatarReduceMotion or SettingKeys.AvatarStyle or SettingKeys.AvatarLook or SettingKeys.AvatarFraming
                 or SettingKeys.InputDevice or SettingKeys.WakeWordRequired or SettingKeys.SpeakTypedReplies or VAANI.Diagnostics.SupportMode.SettingKey
                 or SettingKeys.VoiceEngine or VAANI.Wiring.Models.BrainTimeBudget.RemoteTimeoutSettingKey
                 or SettingKeys.SttEngine or SettingKeys.SttVoiceMicPython or SettingKeys.SttVoiceMicModel or SettingKeys.SttVoiceMicOffered
@@ -223,7 +223,8 @@ public sealed class SettingsPortAdapter : ISettingsPort
             && !(int.TryParse(value.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var secs) && secs >= VAANI.Wiring.Models.BrainTimeBudget.MinRemoteSeconds && secs <= VAANI.Wiring.Models.BrainTimeBudget.MaxRemoteSeconds))
             return Fail("the remote brain wait must be a whole number of seconds from 10 to 300");
         if (key == SettingKeys.AvatarHologramQuality && !AvatarOptions.IsQualityCode(value)) return Fail("quality must be low, medium or high");
-        if (key == SettingKeys.AvatarStyle && !AvatarOptions.IsStyleCode(value)) return Fail("avatar style must be photo, scan or builtin");
+        if (key == SettingKeys.AvatarStyle && !AvatarOptions.IsStyleCode(value)) return Fail("avatar style must be photo, scan, builtin or code");
+        if (key == SettingKeys.AvatarFraming && !AvatarOptions.IsFramingCode(value)) return Fail("avatar framing must be auto, full or bust");
         if (key == SettingKeys.AvatarLook && !AvatarOptions.IsLookCode(value)) return Fail("avatar look must be natural or hologram");
         if (key == SettingKeys.AvatarLipSyncLatencyMs
             && (!int.TryParse(value?.Trim(), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var ms)

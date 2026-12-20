@@ -37,3 +37,7 @@ D:/model/
 photo-portrait.json
 portrait.png
 user.png
+
+# the owner's reference image and any silhouette template of a person (Code hologram); never committed
+code_hologram_ref.png
+**/avatar/code/

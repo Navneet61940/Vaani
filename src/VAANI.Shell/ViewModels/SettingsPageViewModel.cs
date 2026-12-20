@@ -51,6 +51,7 @@ public static class SettingsCatalog
         new("theme", Look, true, SettingsViewModel.ThemeKey),
         new("avatar_style", Look, true, SettingKeys.AvatarStyle),
         new("avatar_look", Look, true, SettingKeys.AvatarLook),
+        new("avatar_framing", Look, true, SettingKeys.AvatarFraming),
         new("avatar_quality", Look, false, SettingKeys.AvatarHologramQuality),
         new("reduce_motion", Look, true, SettingKeys.AvatarReduceMotion),
         new("tray", Look, true, SettingKeys.MinimizeToTray),
@@ -496,6 +497,8 @@ public sealed class SettingsPageViewModel : ObservableBase, IDisposable
             () => s.Avatar.StyleOptions.FirstOrDefault(q => q.Value == s.Avatar.Style)?.Label ?? "", (o, p) => ReferenceEquals(o, s.Avatar) && p == nameof(AvatarSettingsViewModel.Style));
         Add("avatar_look", () => s.Avatar.Look.ToString(), v => s.Avatar.Look = Enum.Parse<AvatarLook>(v), () => nameof(AvatarLook.Natural),
             () => s.Avatar.LookOptions.FirstOrDefault(q => q.Value == s.Avatar.Look)?.Label ?? "", (o, p) => ReferenceEquals(o, s.Avatar) && p == nameof(AvatarSettingsViewModel.Look));
+        Add("avatar_framing", () => s.Avatar.Framing.ToString(), v => s.Avatar.Framing = Enum.Parse<AvatarCodeFraming>(v), () => nameof(AvatarCodeFraming.Auto),
+            () => s.Avatar.FramingOptions.FirstOrDefault(q => q.Value == s.Avatar.Framing)?.Label ?? "", (o, p) => ReferenceEquals(o, s.Avatar) && p == nameof(AvatarSettingsViewModel.Framing));
         Add("avatar_quality", () => s.Avatar.Quality.ToString(), v => s.Avatar.Quality = Enum.Parse<AvatarQuality>(v), () => nameof(AvatarQuality.Medium),
             () => s.Avatar.QualityOptions.FirstOrDefault(q => q.Value == s.Avatar.Quality)?.Label ?? "", (o, p) => ReferenceEquals(o, s.Avatar) && p == nameof(AvatarSettingsViewModel.Quality));
         Add("reduce_motion", () => s.Avatar.ReduceMotion.ToString(), v => s.Avatar.ReduceMotion = B(v), () => bool.FalseString,

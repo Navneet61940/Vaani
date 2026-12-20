@@ -565,6 +565,16 @@
                             </StackPanel>
                         </v:SettingCard>
 
+                        <v:SettingCard Entry="{Binding Page.E[avatar_framing]}">
+                            <StackPanel DataContext="{Binding Avatar}">
+                                <ComboBox x:Name="AvatarFramingBox" Style="{StaticResource St.Combo}" Width="240" ItemsSource="{Binding FramingOptions}" SelectedValuePath="Value" IsEnabled="{Binding FramingApplies}"
+                                          SelectedValue="{Binding Framing, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.framing}">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock x:Name="AvatarFramingNote" Text="{Binding FramingNote}" Style="{StaticResource St.Text.Warn}" Visibility="{Binding FramingNote, Converter={StaticResource HasText}}"/>
+                            </StackPanel>
+                        </v:SettingCard>
+
                         <v:SettingCard Entry="{Binding Page.E[avatar_quality]}">
                             <ComboBox x:Name="AvatarQualityBox" DataContext="{Binding Avatar}" Style="{StaticResource St.Combo}" Width="240" ItemsSource="{Binding QualityOptions}" SelectedValuePath="Value"
                                       SelectedValue="{Binding Quality, Mode=TwoWay, NotifyOnSourceUpdated=True}" AutomationProperties.Name="{th:LiveLoc settings.avatar.automation.quality}">

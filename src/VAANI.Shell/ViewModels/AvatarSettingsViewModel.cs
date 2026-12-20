@@ -19,6 +19,7 @@ public sealed record AvatarStyleOption(AvatarStyle Value, string Label);
 
 /// <summary>One choice in the avatar-look box (Hologram smoke / Natural).</summary>
 public sealed record AvatarLookOption(AvatarLook Value, string Label);
+public sealed record AvatarFramingOption(AvatarCodeFraming Value, string Label);
 
 /// <summary>
 /// The avatar part of Settings and About: model path (browse / clear / apply), the loaded model's name, licence and attribution
@@ -36,6 +37,7 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
     private AvatarQuality _quality = AvatarQuality.Medium;
     private AvatarStyle _style = AvatarStyle.Auto;
     private AvatarLook _look = AvatarLook.Natural;
+    private AvatarCodeFraming _framing = AvatarCodeFraming.Auto;
     private bool _reduce, _loading;
     private int _disposed;
 
@@ -68,12 +70,20 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
         new AvatarStyleOption(AvatarStyle.Photo, UiText.Get("settings.avatar.style.photo")),
         new AvatarStyleOption(AvatarStyle.Scan3D, UiText.Get("settings.avatar.style.scan")),
         new AvatarStyleOption(AvatarStyle.BuiltIn, UiText.Get("settings.avatar.style.builtin")),
+        new AvatarStyleOption(AvatarStyle.CodeHologram, UiText.Get("settings.avatar.style.code")),
     };
 
     public IReadOnlyList<AvatarLookOption> LookOptions => new[]
     {
         new AvatarLookOption(AvatarLook.Natural, UiText.Get("settings.avatar.look.natural")),
         new AvatarLookOption(AvatarLook.HologramSmoke, UiText.Get("settings.avatar.look.hologram")),
+    };
+
+    public IReadOnlyList<AvatarFramingOption> FramingOptions => new[]
+    {
+        new AvatarFramingOption(AvatarCodeFraming.Auto, UiText.Get("settings.avatar.framing.auto")),
+        new AvatarFramingOption(AvatarCodeFraming.FullBody, UiText.Get("settings.avatar.framing.full")),
+        new AvatarFramingOption(AvatarCodeFraming.Bust, UiText.Get("settings.avatar.framing.bust")),
     };
 
     public ICommand BrowseCommand { get; }
@@ -139,7 +149,7 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
         {
             if (value == AvatarStyle.Auto) value = AvatarStyle.Photo;
             if (_style == value) return;
-            _style = value; Raise(nameof(Style)); Raise(nameof(LookApplies)); Raise(nameof(LookNote));
+            _style = value; Raise(nameof(Style)); Raise(nameof(LookApplies)); Raise(nameof(LookNote)); Raise(nameof(FramingApplies)); Raise(nameof(FramingNote));
             OptionChanged(SettingKeys.AvatarStyle, AvatarOptions.StyleCode(value));
         }
     }
@@ -153,6 +163,15 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
 
     /// <summary>False when the chosen style is not the Photo portrait: the look only applies to the photo, so the box is disabled and the note is shown.</summary>
     public bool LookApplies => Style == AvatarStyle.Photo;
+
+    /// <summary>Camera of the Code hologram (Auto by default). The box is only enabled for that style.</summary>
+    public AvatarCodeFraming Framing
+    {
+        get => _framing;
+        set { if (_framing == value) return; _framing = value; Raise(nameof(Framing)); OptionChanged(SettingKeys.AvatarFraming, AvatarOptions.FramingCode(value)); }
+    }
+    public bool FramingApplies => Style == AvatarStyle.CodeHologram;
+    public string FramingNote => FramingApplies ? "" : UiText.Get("settings.avatar.framing.codeonly");
     public string LookNote => LookApplies ? "" : UiText.Get("settings.avatar.look.photoonly");
 
     public bool ReduceMotion
@@ -161,7 +180,7 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
         set { if (Set(ref _reduce, value)) OptionChanged(SettingKeys.AvatarReduceMotion, value ? "on" : "off"); }
     }
 
-    public AvatarOptions Options => new(_path.Trim(), _latency, _quality, _reduce, _style, _look);
+    public AvatarOptions Options => new(_path.Trim(), _latency, _quality, _reduce, _style, _look, _framing);
 
     // ---- what is loaded (read only) ----
     public AvatarModelInfo Info => _control?.Current ?? AvatarModelInfo.ClayBust;
@@ -184,7 +203,7 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
         var was = _loading; _loading = true;
         try
         {
-            ModelPath = o.ModelPath; StoredModelPath = o.ModelPath.Trim(); LipSyncLatencyMs = o.LipSyncLatencyMs; Quality = o.Quality; ReduceMotion = o.ReduceMotion; _style = o.Style; _look = o.Look; Raise(nameof(Style)); Raise(nameof(Look)); Raise(nameof(LookApplies)); Raise(nameof(LookNote));
+            ModelPath = o.ModelPath; StoredModelPath = o.ModelPath.Trim(); LipSyncLatencyMs = o.LipSyncLatencyMs; Quality = o.Quality; ReduceMotion = o.ReduceMotion; _style = o.Style; _look = o.Look; _framing = o.CodeFraming; Raise(nameof(Framing)); Raise(nameof(FramingApplies)); Raise(nameof(FramingNote)); Raise(nameof(Style)); Raise(nameof(Look)); Raise(nameof(LookApplies)); Raise(nameof(LookNote));
         }
         finally { _loading = was; }
         if (_control is not null)
@@ -259,7 +278,7 @@ public sealed class AvatarSettingsViewModel : ObservableBase, IDisposable
     private void OnLanguageChanged()
     {
         if (Volatile.Read(ref _disposed) != 0) return;
-        _post(() => { Raise(nameof(QualityOptions)); Raise(nameof(StyleOptions)); Raise(nameof(LookOptions)); Raise(nameof(LookNote)); RaiseInfo(); });
+        _post(() => { Raise(nameof(QualityOptions)); Raise(nameof(StyleOptions)); Raise(nameof(LookOptions)); Raise(nameof(LookNote)); Raise(nameof(FramingOptions)); Raise(nameof(FramingNote)); RaiseInfo(); });
     }
 
     private void RaiseInfo()

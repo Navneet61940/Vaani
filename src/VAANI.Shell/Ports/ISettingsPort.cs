@@ -41,6 +41,8 @@ public static class SettingKeys
     public const string AvatarStyle = "avatar.style";
     /// <summary>How the photo portrait is drawn: "natural" (default: the photo as it is) or "hologram" (a light projection with smoke). Photo portrait only.</summary>
     public const string AvatarLook = "avatar.look";
+    /// <summary>Camera of the Code hologram: "auto" (default), "full" or "bust".</summary>
+    public const string AvatarFraming = "avatar.framing";
     /// <summary>Capture device: a number from the microphone list; empty = the system default. Same key as VaaniRuntimeFactory.InputDeviceSettingKey.</summary>
     public const string InputDevice = "voice.input.device";
     /// <summary>"on"/"off" (default off): the wake word is required also in the focused window. Same key as VaaniRuntimeFactory.WakeWordRequiredSettingKey.</summary>

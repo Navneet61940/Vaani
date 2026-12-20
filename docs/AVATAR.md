@@ -153,6 +153,58 @@ Honest limits (this is 2.5D warping of one picture, not a neural talking head):
 Code: `src/VAANI.Render/Portrait/` (`PhotoPortraitProfile`, `PhotoPortraitPack`, `PhotoPortraitRenderer`, `HologramSmokeFx`, `PortraitMouth`, `IPortraitAnimator`),
 `src/VAANI.Shell/Presence/RenderedAvatarSurface.cs`. Tests: `Avatar/PhotoPortraitTests.cs` (synthetic face), `Avatar/HologramSmokeTests.cs` (noise, dissolve, face visibility, Natural unchanged, frame time), `Avatar/Voice/LipSyncChainTests.cs`.
 
+## Code hologram (full-body woman made of code)
+
+Settings > Look > "Avatar style" > **Code hologram** (setting `avatar.style` = `code`). It needs no file at all and the default style does not change.
+She is a full-body young woman made of glowing blue / cyan / violet light and thousands of tiny code glyphs (0 1, hex digits, symbols, katakana-like shapes):
+a bright rim along the whole body, long hair of 300 luminous strands streaming sideways in the wind with glowing particle tips, glowing eyes and a smile,
+feet on a faint glowing floor with pulsing rings, a black background with faint falling code rain and floating particles.
+The "Avatar look" box is disabled for this style (it only applies to the Photo portrait).
+
+**Animation.** Glyphs shimmer and scroll down inside the body (every column at its own speed), a scan band sweeps from head to feet, the hair sways and
+streams, she breathes and sways a little, blinks (the eye glow dims) and the eyes pulse. Listening: brighter eyes. Thinking: faster code, gaze up and aside.
+Speaking: the body pulses brighter with the loudness and a ripple runs down it. Stopped (kill switch): dim and still. Reduce motion calms all of it.
+
+**Lip-sync.** The mouth is a luminous lip line that opens into a bright aperture (white band for the upper teeth, a bluer lower part). It is driven by the
+same `PortraitMouth` as the photo portrait (SAPI visemes: Open / Wide / Round, and the loudness envelope of the audio that is really played), so the same
+timing setting applies. At full-body framing the face is only about 60 px wide, so the camera **pushes in slowly to head and shoulders while she speaks**
+(the mouth is then 40+ px wide) and eases back out about a second after she stops. `CodeHologramRenderer.Framing` can pin Bust or FullBody
+(Auto is the default; there is no Settings box for it yet).
+
+**Your own look target (optional, local only: reference-guided mode).** Put two files in `%LOCALAPPDATA%\Vaani\models\avatar\code\` (`VAANI_MODELS_DIR` is honoured like for the
+other styles): `reference.png`, a picture of a glowing figure, and `code-hologram-ref.json`, its landmarks in the picture's own pixels:
+
+```json
+{ "formatId": "vaani-code-hologram-ref/1", "size": [456, 807],
+  "eyeL": [240, 93], "eyeR": [270, 93], "eyeRadius": 7,
+  "mouth": [256.5, 120, 13],            // centre x, y, half width of the smile
+  "head": [256.5, 92, 27, 45],          // centre x, y (eye level), rx, ry (down to the chin)
+  "topY": 33, "floorY": 799, "bodyCx": 256, "hairTopY": 30, "hairBottomY": 500,
+  "bodyLeft":  [[0,190],[150,184],[300,170],[450,140],[807,140]],    // (y, x): where the body and arms end on the left; hair beyond is animated
+  "bodyRight": [[0,300],[150,332],[300,354],[450,362],[807,365]] }
+```
+
+When both files are present the figure is the picture itself, prepared once at load (about 0.2 s): the faint rain is removed (it is dimmer than the figure; the figure is
+found by a brightness threshold, closing, hole filling and the largest piece), the body and the hair outside the corridor become two layers, and the body mask is baked
+for the rim glow. Every frame animates it: speckle shimmer, fine code glyphs over the lit parts, a scan band, breathing, a displacement wave on the hair that is zero at
+the roots and grows towards the tips (plus particles drifting off the tips), eye pulse and blink (the eyes are blended into the skin colour), the static smile blended away
+and the luminous mouth drawn on top at the mouth landmark, the same lip-sync, camera push-in, state colours and loudness pulse. A reference or profile that cannot be used
+(wrong size, missing fields, unreadable picture) keeps the built-in figure and the caption says why; with no files the built-in figure is used. The picture and the profile
+are the person's own: the folder is in `.gitignore`, never commit them. Limit: in the close-up the picture is magnified (bilinear), so it is softer than at full body; the
+glyph layer keeps the detail lively but a 456 x 807 source cannot be sharp at head-and-shoulders size.
+
+**How it is drawn (and why).** On the CPU, like the photo portrait, into a float additive buffer, then bloom and a tone curve:
+a GPU path would need a second shader pipeline, a software-device fallback and a readback for the same frame, while the CPU path is deterministic, testable
+headlessly and needs nothing installed. The body is baked once into a 640 x 1136 "figure space" field (soft inside edge, rim, shade, outer glow, face weight)
+from the procedural silhouette (rounded cones and a torso width profile joined with a smooth minimum, then an exact distance transform) or from the body mask of the reference.
+Per pixel the frame maps screen to figure space (camera zoom, sway), samples the field and a glyph grid whose density and brightness follow the shade
+(head and chest brighter, middle of limbs darker, so it reads volumetric). The glyph atlas is rendered at start from fonts that ship with Windows (Consolas, MS Gothic;
+nothing is bundled); without them a built-in 5 x 7 pixel font is used. Hair, particles, floor and face are additive splats. Work is split into whole rows with
+`Parallel.For`, all tables and buffers are allocated once (on resize), the output is deterministic for a seed and a sequence of `Update(dt)` calls.
+
+**Performance.** About 8-13 ms per frame at 450 x 800 on an 8-core PC (built-in figure 11-13 ms, reference-guided 8-10 ms; idle and speaking), measured by `CodeHologramRenderer.LastFrameMs`; the test allows 45 ms
+so a loaded test run does not fail. The stage is rendered at its own pixel size (scaled down on a software device like the other styles).
+
 ## Lip-sync chain (what drives the mouth)
 
 1. The Windows voices (OneCore and classic SAPI) give timed viseme events (SAPI ids v0..v21) AND the audio; Vaani also measures the loudness of the

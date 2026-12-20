@@ -32,7 +32,7 @@ public sealed class PortraitMouth
         if (string.Equals(id, "envelope", StringComparison.OrdinalIgnoreCase)) { SetEnvelope(weight); return true; }
         if (!FaceVisemes.TryParseId(id, out int v)) return false;
         float aa = FaceVisemes.Weight(v, 0, 0), ih = FaceVisemes.Weight(v, 1, 0), ou = FaceVisemes.Weight(v, 2, 0), ee = FaceVisemes.Weight(v, 3, 0), oh = FaceVisemes.Weight(v, 4, 0);
-        float w = Math.Clamp(weight <= 0 ? 1f : weight, 0f, 1f);
+        float w = Math.Clamp(weight <= 0 || float.IsNaN(weight) ? 1f : weight, 0f, 1f);
         _visemeAt = _t;
         _closure = FaceVisemes.IsClosure(v);
         if (_closure || v == FaceVisemes.Silence) { _vOpen = _vWide = _vRound = 0; return true; }

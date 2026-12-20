@@ -8,10 +8,10 @@ namespace VAANI.Shell.Ports;
 public enum AvatarQuality { Low, Medium, High }
 
 /// <summary>
-/// The look of the head (setting avatar.style: "photo", "scan" or "builtin"). Auto = the setting was never written: the photo portrait when a photo pack is
+/// The look of the head (setting avatar.style: "photo", "scan", "builtin" or "code"). Auto = the setting was never written: the photo portrait when a photo pack is
 /// installed, else the 3D scan when one is installed, else the built-in head. Settings shows Auto as "Photo portrait".
 /// </summary>
-public enum AvatarStyle { Auto, Photo, Scan3D, BuiltIn }
+public enum AvatarStyle { Auto, Photo, Scan3D, BuiltIn, CodeHologram }
 
 /// <summary>
 /// How the Photo portrait is drawn (setting avatar.look: "natural" (default) or "hologram"). Natural = the photo as it is; HologramSmoke (the default when the
@@ -19,11 +19,14 @@ public enum AvatarStyle { Auto, Photo, Scan3D, BuiltIn }
 /// </summary>
 public enum AvatarLook { Natural, HologramSmoke }
 
+/// <summary>Camera of the Code hologram (setting avatar.framing: "auto" (default), "full" or "bust"). Auto = full figure, head and shoulders while she speaks.</summary>
+public enum AvatarCodeFraming { Auto, FullBody, Bust }
+
 /// <summary>
 /// The avatar settings the person can change: model path (empty = discover), lip-sync timing offset in ms
 /// (<see cref="MinLatencyMs"/>..<see cref="MaxLatencyMs"/>, default 0), hologram quality, reduce motion.
 /// </summary>
-public sealed record AvatarOptions(string ModelPath, int LipSyncLatencyMs, AvatarQuality Quality, bool ReduceMotion, AvatarStyle Style = AvatarStyle.Auto, AvatarLook Look = AvatarLook.Natural)
+public sealed record AvatarOptions(string ModelPath, int LipSyncLatencyMs, AvatarQuality Quality, bool ReduceMotion, AvatarStyle Style = AvatarStyle.Auto, AvatarLook Look = AvatarLook.Natural, AvatarCodeFraming CodeFraming = AvatarCodeFraming.Auto)
 {
     public const int MinLatencyMs = -125, MaxLatencyMs = 45;
     public static AvatarOptions Default { get; } = new("", 0, AvatarQuality.Medium, false);
@@ -34,7 +37,7 @@ public sealed record AvatarOptions(string ModelPath, int LipSyncLatencyMs, Avata
     public static int ParseLatency(string? raw) =>
         int.TryParse(raw?.Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) ? ClampLatency(v) : 0;
 
-    public static string StyleCode(AvatarStyle s) => s switch { AvatarStyle.Photo => "photo", AvatarStyle.Scan3D => "scan", AvatarStyle.BuiltIn => "builtin", _ => "" };
+    public static string StyleCode(AvatarStyle s) => s switch { AvatarStyle.Photo => "photo", AvatarStyle.Scan3D => "scan", AvatarStyle.BuiltIn => "builtin", AvatarStyle.CodeHologram => "code", _ => "" };
 
     /// <summary>"photo" / "scan" / "builtin" (any case); anything else (including unset) is Auto.</summary>
     public static AvatarStyle ParseStyle(string? raw) => raw?.Trim().ToLowerInvariant() switch
@@ -42,8 +45,13 @@ public sealed record AvatarOptions(string ModelPath, int LipSyncLatencyMs, Avata
         "photo" => AvatarStyle.Photo,
         "scan" or "3d" or "scan3d" => AvatarStyle.Scan3D,
         "builtin" or "built-in" => AvatarStyle.BuiltIn,
+        "code" or "code-hologram" or "codehologram" => AvatarStyle.CodeHologram,
         _ => AvatarStyle.Auto,
     };
+
+    public static string FramingCode(AvatarCodeFraming f) => f switch { AvatarCodeFraming.FullBody => "full", AvatarCodeFraming.Bust => "bust", _ => "auto" };
+    public static AvatarCodeFraming ParseFraming(string? raw) => raw?.Trim().ToLowerInvariant() switch { "full" or "fullbody" or "full-body" => AvatarCodeFraming.FullBody, "bust" => AvatarCodeFraming.Bust, _ => AvatarCodeFraming.Auto };
+    public static bool IsFramingCode(string? raw) => raw?.Trim().ToLowerInvariant() is "auto" or "full" or "bust";
 
     public static string LookCode(AvatarLook l) => l == AvatarLook.Natural ? "natural" : "hologram";
 
@@ -52,7 +60,7 @@ public sealed record AvatarOptions(string ModelPath, int LipSyncLatencyMs, Avata
 
     public static bool IsLookCode(string? raw) => raw?.Trim().ToLowerInvariant() is "natural" or "hologram" or "smoke";
 
-    public static bool IsStyleCode(string? raw) => raw?.Trim().ToLowerInvariant() is "photo" or "scan" or "builtin";
+    public static bool IsStyleCode(string? raw) => raw?.Trim().ToLowerInvariant() is "photo" or "scan" or "builtin" or "code";
 
     public static string QualityCode(AvatarQuality q) => q switch { AvatarQuality.Low => "low", AvatarQuality.High => "high", _ => "medium" };
 
