@@ -14,7 +14,9 @@
 
 <br/>
 
-<img src="docs/images/vaani-chat.png" alt="Vaani: full window with the animated avatar and a real conversation" width="900" />
+<img src="docs/images/vaani-ui.png" alt="Vaani: full window with the animated code-hologram avatar" width="900" />
+
+<sub>The avatar here is the <b>Code hologram</b> style rendered from a locally supplied reference picture (see <a href="docs/AVATAR.md">docs/AVATAR.md</a>); without a reference the built-in figure is simpler.</sub>
 
 </div>
 
@@ -62,7 +64,7 @@ viseme timing from the Windows voices, or the loudness of the audio for any othe
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/images/vaani-avatar.png" alt="Code hologram avatar" width="360" /><br/><sub><b>Code hologram</b>: full body, glowing code skin, flowing hair, matrix rain. A slow camera push-in to head and shoulders happens while she speaks.</sub></td>
+<td width="50%" align="center"><img src="docs/images/vaani-avatar.png" alt="Code hologram avatar" width="360" /><br/><sub><b>Code hologram</b>: full body, glowing code skin, flowing hair, matrix rain, glowing eyes and smile. A slow camera push-in to head and shoulders happens while she speaks.</sub></td>
 <td width="50%" valign="top">
 
 **Avatar styles** (Settings, Look)
@@ -131,6 +133,9 @@ never asks for or stores API keys.
 <details>
 <summary><b>More screenshots</b></summary>
 <br/>
+<b>A real conversation</b> (cloud brain via OpenRouter, built-in avatar figure)<br/>
+<img src="docs/images/vaani-chat.png" alt="Conversation" width="900" /><br/><br/>
+<b>Settings</b><br/>
 <img src="docs/images/vaani-settings.png" alt="Settings" width="900" />
 </details>
 

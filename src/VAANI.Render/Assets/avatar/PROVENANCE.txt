@@ -1,5 +1,5 @@
 asset: base.glb
-source: C:\Users\Administrator\Downloads\base.glb
+source: supplied by the project owner (original file name base.glb)
 size_bytes: 715764
 sha256: cbd0b3602614454b68cbbcc063b1bd73b642268a694e6201e2e4019baebc7e60
 date: 2026-12-12
